@@ -68,5 +68,41 @@ window.LETTRES=[
    "Le sort de la semaine se fait mardi matin, le 1er décembre : le souffle de cannelle. Le premier jour du mois, pose-toi à ta porte d’entrée ouverte, une pincée de cannelle au creux de la main droite. Dis :",
    "« Quand cette cannelle soufflera, la prospérité viendra. Quand cette cannelle s’envolera, l’abondance ici restera. »",
    "Puis souffle la cannelle vers l’intérieur de la maison, jamais vers l’extérieur, et ne balaie pas le seuil avant le soir. La cannelle est l’épice de la chaleur et du soleil : la parfaite invitée pour le mois de Yule.",
-   "La lune de la semaine : elle décroît depuis la pleine lune de mardi, jusqu’au dernier quartier mardi 1er décembre à 7 h 08. Une lune décroissante pour finir novembre : range, donne, jette ce dont tu ne veux pas emporter dans l’hiver."]}
+   "La lune de la semaine : elle décroît depuis la pleine lune de mardi, jusqu’au dernier quartier mardi 1er décembre à 7 h 08. Une lune décroissante pour finir novembre : range, donne, jette ce dont tu ne veux pas emporter dans l’hiver."]},
+
+ {date:"2026-12-05",slug:"2026-12-05-ble-de-la-sainte-barbe",sujet:"J – 16 avant Yule : le blé de la Sainte-Barbe",sort:"abondance",
+  corps:["Hier, 4 décembre, c’était la Sainte-Barbe. En Provence, c’est ce jour-là que commence vraiment la saison de Noël, avec un geste tout simple : on fait germer du blé.",
+   "On sème quelques grains de blé ou de lentilles sur du coton mouillé, dans trois petites soucoupes, et on les garde au chaud près de la fenêtre. Si le blé pousse vert et bien droit d’ici Noël, l’année sera bonne. Le soir du 24, on pose les soucoupes sur la table, nouées d’un ruban rouge, à côté des trois bougies. Il est encore temps : sème les tiens ce week-end, ils seront prêts pour Yule.",
+   "Le sort de la semaine prolonge ce vœu de récolte : le bocal d’abondance. Il se fait jeudi 10 décembre, le jour de Jupiter, juste après la nouvelle lune. Allume une bougie verte et écris ton objectif sur un papier, le plus précis possible. Dépose-le au fond d’un bocal, puis ajoute du riz, du basilic, de la menthe, trois feuilles de laurier, un bâton de cannelle planté au centre, une pierre et quelques pièces. Ferme, scelle à la cire et dis :",
+   "« Grain de riz, feuille qui croît, pièce qui tinte, viens vers moi. Que ce bocal se remplisse, et ma bourse s’épanouisse. »",
+   "Ensuite, chaque jeudi, glisse une pièce de plus dans le bocal. Le riz est le symbole de la multiplication : c’est pour ça qu’on en lance sur les jeunes mariés.",
+   "Une idée de cadeau pour Yule : le Livre des Ombres illustré et le Calendrier lunaire 2027 existent maintenant en vrais livres, sur Amazon. Pense à commander tôt pour qu’ils arrivent avant Noël : https://grimoire.endam-digital.com/livres/",
+   "La lune de la semaine : nouvelle lune mercredi 9 décembre à 1 h 51. Elle croît ensuite jusqu’à Noël : c’est la lune des projets qu’on veut voir grandir."]},
+
+ {date:"2026-12-12",slug:"2026-12-12-sainte-lucie-trois-soeurs",sujet:"J – 9 avant Yule : la Sainte-Lucie et l’infusion des trois sœurs",sort:"infusion",
+  corps:["Demain, dimanche 13 décembre, c’est la Sainte-Lucie, une fête de la lumière au cœur de la saison la plus sombre.",
+   "Un vieux dicton dit : « À la Sainte-Luce, les jours croissent du saut d’une puce. » Il date de l’ancien calendrier julien, qui avait pris du retard sur le soleil : au Moyen Âge, le 13 décembre tombait presque au solstice, et la Sainte-Lucie était la nuit la plus longue de l’année. En Suède, on la fête encore à l’aube : une jeune fille vêtue de blanc, une couronne de bougies sur la tête, apporte aux siens des petits pains au safran.",
+   "Pour cette semaine, la plus sombre de l’année, un sort de réconfort : l’infusion des trois sœurs. Fais chauffer de l’eau sans la faire bouillir. Mets dans la théière une cuillère de camomille, une de tilleul et une de mélisse en disant leurs noms, avec, version d’hiver, une rondelle d’orange et une étoile de badiane. Verse l’eau, remue trois fois dans le sens des aiguilles d’une montre et laisse infuser sept minutes en tenant la théière entre tes mains. Ajoute le miel, puis dis au-dessus de la tasse :",
+   "« Camomille, tilleul et mélisse, que la tension se dissipe et glisse. Trois sœurs de l’été dans ma tasse, que la douceur prenne la place. »",
+   "Bois lentement, à la lueur d’une bougie. Les potions des sorcières étaient bien souvent des remèdes de cuisine, et celle-ci en est un.",
+   "Il reste quelques jours pour offrir le Calendrier lunaire 2027 avant Noël : les douze lunes de l’année à l’heure de Paris, les huit sabbats et un sort par mois. https://grimoire.endam-digital.com/livres/",
+   "La lune de la semaine : elle croît, jusqu’au premier quartier jeudi 17 décembre à 6 h 42. Une lune croissante pour remettre de la chaleur et de l’élan, avant le grand retour du soleil."]},
+
+ {date:"2026-12-19",slug:"2026-12-19-yule-quatre-elements",sujet:"Yule : la nuit où le soleil renaît",sort:"quatre",
+  corps:["Nous y sommes. Lundi 21 décembre à 21 h 50, ce sera le solstice d’hiver : la nuit la plus longue de l’année, et le moment où le soleil se remet à monter. C’est Yule.",
+   "Les peuples du Nord veillaient cette nuit-là jusqu’à l’aube, pour s’assurer que le soleil revienne. On brûlait une grosse bûche dans l’âtre, et on en gardait un morceau pour allumer celle de l’année suivante : c’est l’ancêtre de notre bûche de Noël. Si tu le peux, fais une petite veillée : éteins tout, allume une seule bougie au coucher du soleil, et laisse-la brûler aussi longtemps que possible.",
+   "Le sort de la semaine accompagne cette renaissance : le sort des quatre éléments, pour donner de la force à un vœu pour l’année solaire qui commence. Le dimanche 20 ou le soir du solstice, dispose autour de toi un bol de sel au nord, un bâton d’encens à l’est, une bougie au sud et un bol d’eau à l’ouest. Écris ton vœu en une phrase. Pose le papier sur le sel, passe-le dans la fumée, puis au-dessus de la flamme sans le brûler, et asperge-le de trois gouttes d’eau. Dis enfin :",
+   "« Par la Terre qui porte, par l’Air qui transporte, par le Feu qui transforme, par l’Eau qui donne forme, que mon vœu prenne corps. »",
+   "Range le papier sur ton autel ou sous ton oreiller jusqu’au retour du printemps.",
+   "La lune de la semaine : elle grossit jusqu’à la pleine lune du jeudi 24 décembre à 2 h 28, la lune froide, celle de la nuit de Noël. Une pleine lune juste après le solstice, c’est la plus haute et la plus brillante de l’année : sors la regarder.",
+   "Joyeux Yule à toi, et que la lumière revienne chez toi aussi."]},
+
+ {date:"2026-12-26",slug:"2026-12-26-douze-nuits-fumigation",sujet:"Les Douze Nuits : fumer la maison avant l’année nouvelle",sort:"fumigation",
+  corps:["Entre Noël et l’Épiphanie s’ouvrent les Douze Nuits, une parenthèse hors du temps, entre l’année qui finit et celle qui commence.",
+   "Dans les pays germaniques, on les appelle les Rauhnächte. Pendant ces nuits, disait-on, la chasse sauvage passait dans le ciel et les esprits rôdaient autour des fermes. On ne lavait pas le linge, on ne filait pas, et chaque nuit annonçait le temps d’un mois de l’année à venir. Surtout, on parcourait la maison et l’étable avec de l’encens et des herbes fumantes pour les protéger. Une explication populaire fait d’ailleurs venir leur nom du mot « Rauch », la fumée.",
+   "Le sort de la semaine reprend ce geste : la fumigation des quatre coins. Fais d’abord le ménage et ouvre les fenêtres. Allume un fagot de romarin, de laurier ou de thym à une bougie blanche, souffle pour ne garder que la fumée, puis parcours la maison depuis la porte d’entrée, dans le sens inverse des aiguilles d’une montre. Insiste sur les coins, derrière les portes et dans les placards. Dans chaque pièce, dis :",
+   "« Fumée d’herbe, souffle du feu, emporte tout ce qui pèse en ces lieux. Par la fenêtre, par la porte, que le vent au loin l’emporte. »",
+   "Termine à la porte d’entrée, que tu refermes, et ne laisse jamais le fagot fumer sans surveillance. Laisse ensuite mijoter de la cannelle, des écorces d’orange et des clous de girofle pour faire entrer le bon. Les Écossais font la même chose au Nouvel An avec du genévrier.",
+   "La lune de la semaine : elle décroît depuis la pleine lune de Noël, jusqu’au dernier quartier mercredi 30 décembre à 19 h 59. C’est la lune idéale pour nettoyer, chasser et laisser partir l’année qui s’en va.",
+   "Belle fin d’année à toi, et à samedi prochain, en 2027."]}
 ];
