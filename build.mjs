@@ -173,9 +173,10 @@ function header(page) {
 }
 // réseaux sociaux : adresse complète du profil, ou "" pour ne pas l'afficher
 const SOCIAL = [
-  ["Instagram", "https://www.instagram.com/grimoiredeminuit/"],
+  ["Instagram", "https://www.instagram.com/legrimoiredeminuit/"],
   ["TikTok", "https://www.tiktok.com/@le.grimoire.de.mi"],
   ["Pinterest", "https://www.pinterest.fr/grimoiredeminuit/"],
+  ["La lettre", NEWSLETTER ? `https://buttondown.com/${NEWSLETTER}` : ""],
 ].filter(([, u]) => u);
 const SOCIALHTML = SOCIAL.length ? `<p class="socials">${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join("")}</p>` : "";
 const TALLY = "PdK7EV"; // formulaire « Une idée pour le grimoire ? »
@@ -198,8 +199,17 @@ function crumbsLD(list) {
 function head(num, title, intro) {
   return `<div class="chap-head"><p class="chap-num">${num}</p><div><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ""}</div></div>`;
 }
-function shell({ url, page, id = "", title, desc, body, ld = [], type = "website", ogimg = "/assets/og.png" }) {
+// Google affiche ~60 caractères : on retire le suffixe « | Le Grimoire de Minuit » quand le titre devient trop long
+// (Google affiche déjà le nom du site au-dessus du résultat), puis on coupe proprement si besoin.
+const BRAND_SUFFIX = " | Le Grimoire de Minuit";
+function fitTitle(t, max = 65) {
+  if (t.length <= max) return t;
+  if (t.endsWith(BRAND_SUFFIX)) t = t.slice(0, -BRAND_SUFFIX.length);
+  return t.length <= max ? t : t.slice(0, t.lastIndexOf(" ", max - 1)).replace(/[\s,:;—–-]+$/, "") + "…";
+}
+function shell({ url, page, id = "", title: ogTitle, desc: ogDesc, body, ld = [], type = "website", ogimg = "/assets/og.png" }) {
   const full = SITE + url;
+  const title = fitTitle(ogTitle), desc = clip(ogDesc, 160);
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -212,8 +222,8 @@ function shell({ url, page, id = "", title, desc, body, ld = [], type = "website
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="Le Grimoire de Minuit">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(ogTitle)}">
+<meta property="og:description" content="${esc(clip(ogDesc, 300))}">
 <meta property="og:url" content="${full}">
 <meta property="og:image" content="${SITE}${ogimg}">
 <meta property="og:image:width" content="1200">
@@ -277,8 +287,11 @@ const NEWS = [
 const NEWS_DATE = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 const newsList = (items) => `<ol class="news">${items.map(([d, u, t, x]) => `<li><time datetime="${d}">${NEWS_DATE(d)}</time><a href="${u}"><b>${t}</b><span>${x}</span></a></li>`).join("")}</ol>`;
 
-add({ url: "/", page: "home", title: "Le Grimoire de Minuit — sorts, rituels et Livre des Ombres", desc: `Un grimoire de sorcellerie en français : ${SPELLS.length} sorts détaillés, ${RIT.length} rituels, les 8 sabbats, la lune du jour, le tarot, les correspondances et l’histoire des sorcières.`,
-  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Le Grimoire de Minuit", url: SITE + "/", ...(SOCIAL.length ? { sameAs: SOCIAL.map(([, u]) => u) } : {}), inLanguage: "fr", description: "Grimoire de sorcellerie en ligne : sorts, rituels, sabbats et histoire." }],
+add({ url: "/", page: "home", title: "Le Grimoire de Minuit — sorts, rituels et Livre des Ombres", desc: `Grimoire de sorcellerie en français : ${SPELLS.length} sorts détaillés, ${RIT.length} rituels, les 8 sabbats, la lune du jour, le tarot, les correspondances et l’histoire des sorcières.`,
+  ld: [
+    { "@context": "https://schema.org", "@type": "Organization", "@id": SITE + "/#organisation", name: "Le Grimoire de Minuit", alternateName: "Grimoire de Minuit", url: SITE + "/", logo: SITE + "/apple-touch-icon.png", ...(SOCIAL.length ? { sameAs: SOCIAL.map(([, u]) => u) } : {}), parentOrganization: { "@type": "Organization", name: "Endam Digital", url: "https://endam-digital.com/" } },
+    { "@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#site", name: "Le Grimoire de Minuit", alternateName: "Grimoire de Minuit", url: SITE + "/", publisher: { "@id": SITE + "/#organisation" }, inLanguage: "fr", description: "Grimoire de sorcellerie en ligne : sorts, rituels, sabbats et histoire." },
+  ],
   body: `<section class="hero hero-art">
 <div><p class="label">Grimoire complet · histoire, rituels &amp; sortilèges</p>
 <h1 style="margin-top:14px">Le Grimoire de Minuit<em>un Livre des Ombres à feuilleter, des bûchers d’hier aux sorcières d’aujourd’hui</em></h1>
