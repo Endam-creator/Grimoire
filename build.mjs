@@ -35,7 +35,7 @@ const { CHAPTERS, SPELLS, RIT, SAB, TOOLS, RECIPES, ERAS, FIGURES, GLOSS, DOSSIE
 /* version anglaise : traductions dans src/en/*.js (mêmes identifiants que les sorts français) */
 const ENDIR = path.join(ROOT, "src", "en");
 vm.runInContext(fs.readdirSync(ENDIR).filter((f) => f.endsWith(".js")).sort().map((f) => fs.readFileSync(path.join(ENDIR, f), "utf8")).join("\n"), ctx);
-const { SPELLS_EN, CHAPTERS_EN, SAB_EN, RIT_EN, DOSSIERS_EN = {}, ERAS_EN, FIGURES_EN, FIG_GROUPS_EN, GLOSS_EN, ING_EN, CAPS_EN = {} } = ctx;
+const { SPELLS_EN, CHAPTERS_EN, SAB_EN, RIT_EN, DOSSIERS_EN = {}, ERAS_EN, FIGURES_EN, FIG_GROUPS_EN, GLOSS_EN, ING_EN, CAPS_EN = {}, DAYS_EN, COLORS_EN, ELEMENTS_EN, HERBS_EN, STONES_EN, MOONS_EN, PHASES_EN, CANDLE_EN, SYMBOLS_EN, TAROT_EN, TOOLS_EN, RECIPES_EN } = ctx;
 const figEN = (key, cls) => fig(key, cls, "en");
 const capEN = (key) => CAPS_EN[key] || (IMG[key] || {}).cap || "";
 const enOf = (s) => SPELLS_EN[s.id];
@@ -46,6 +46,10 @@ for (const s of SPELLS) if (SPELLS_EN[s.id]) ALT_FR_EN[`/sorts/${s.slug}/`] = en
 if (SAB_EN) { ALT_FR_EN["/sabbats/"] = "/en/sabbats/"; for (const sb of SAB) if (SAB_EN[sb.id]) ALT_FR_EN[`/sabbats/${sb.slug}/`] = `/en/sabbats/${SAB_EN[sb.id].slug}/`; }
 if (Object.keys(DOSSIERS_EN).length) { ALT_FR_EN["/dossiers/"] = "/en/dossiers/"; for (const d of DOSSIERS) if (DOSSIERS_EN[d.slug]) ALT_FR_EN[`/dossiers/${d.slug}/`] = `/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`; }
 if (ERAS_EN) ALT_FR_EN["/histoire/"] = "/en/history/";
+if (DAYS_EN) ALT_FR_EN["/correspondances/"] = "/en/correspondences/";
+if (TAROT_EN) ALT_FR_EN["/divination/"] = "/en/divination/";
+if (TOOLS_EN) ALT_FR_EN["/outils/"] = "/en/tools/";
+if (RECIPES_EN) ALT_FR_EN["/recettes/"] = "/en/recipes/";
 if (FIGURES_EN) ALT_FR_EN["/figures/"] = "/en/figures/";
 if (GLOSS_EN) ALT_FR_EN["/glossaire/"] = "/en/glossary/";
 if (ING_EN) { ALT_FR_EN["/ingredients/"] = "/en/plants-and-stones/"; for (const i of INGREDIENTS) if (ING_EN[i.slug]) ALT_FR_EN[`/ingredients/${i.slug}/`] = `/en/plants-and-stones/${ING_EN[i.slug].slug}/`; }
@@ -228,7 +232,7 @@ function footerEN() {
 <div><a class="brand" href="/en/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>An online grimoire of witchcraft: spells, rituals and traditions from European folk magic, with their history. Written in French, translated into English. For cultural purposes. A project by <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a>.</p></div>
 ${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ["/en/dossiers/", "Features"], ...DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).slice(0, 3).map((d) => [`/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`, DOSSIERS_EN[d.slug].n])])}
 ${col("Spells by chapter", Object.values(CHAPTERS_EN).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
-${col("Knowledge", [["/en/history/", "History of witchcraft"], ["/en/figures/", "Famous witches"], ["/en/plants-and-stones/", "Plants & stones"], ["/en/glossary/", "Glossary"]])}
+${col("Knowledge", [["/en/history/", "History of witchcraft"], ["/en/figures/", "Famous witches"], ["/en/plants-and-stones/", "Plants & stones"], ["/en/correspondences/", "Correspondences"], ["/en/divination/", "Divination & tarot"], ["/en/tools/", "The witch's tools"], ["/en/recipes/", "Recipes"], ["/en/glossary/", "Glossary"]])}
 ${col("En français", [["/", "Le Grimoire de Minuit"], ["/livres/", "The books (Amazon, in French)"], ["/mentions-legales/", "Legal notice (FR)"]])}
 </footer>`;
 }
@@ -317,6 +321,7 @@ const add = (p) => pages.push(p);
 
 // Fil des nouveautés : ajoute une ligne en haut à chaque mise à jour du site (la plus récente en premier).
 const NEWS = [
+  ["2026-12-13", "/en/correspondences/", "Les correspondances, la divination, les outils et les recettes en anglais", "Le grimoire est désormais entièrement disponible en anglais."],
   ["2026-12-13", "/en/history/", "L’histoire, les figures, le glossaire et l’herbier en anglais", "Quatre mille ans d’histoire de la sorcellerie, 21 figures, 40 mots et 24 plantes et pierres, traduits pour les lecteurs anglophones."],
   ["2026-12-13", "/en/dossiers/", "Les sabbats, les rituels et les dossiers en anglais", "Les huit sabbats, les dix rituels et les huit grands dossiers (Salem, magie noire, vaudou…), traduits pour les lecteurs anglophones."],
   ["2026-12-12", "/en/", "Le Grimoire de Minuit en anglais", "Les 57 sorts traduits en anglais, avec leur propre page : le grimoire s’ouvre aux lecteurs anglophones."],
@@ -461,8 +466,8 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 <h2 class="sub t30" style="margin-top:48px">Start here</h2><div class="linkgrid">${EN_FEAT.map((id) => lcardEN(SPELLS.find((x) => x.id === id))).join("")}</div>
 <h2 class="sub t30" style="margin-top:48px">The chapters</h2><div class="linkgrid">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length; return `<a class="lcard" href="/en/spells/#${ce.slug}"><b>${c.r}. ${esc(ce.n)}</b><span>${esc(ce.i.split(". ")[0])}.</span><em>${n} spells</em></a>`; }).join("")}</div>
 <h2 class="sub t30" style="margin-top:48px">The features</h2><div class="linkgrid">${DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).map((d) => { const e = DOSSIERS_EN[d.slug]; return `<a class="lcard" href="/en/dossiers/${e.slug}/"><b>${esc(e.n)}</b><span>${esc(clip(e.dek, 110))}</span><em>${esc(e.kicker.replace(/^Feature · /, ""))}</em></a>`; }).join("")}</div>
-<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit is written in French. The spells, rituals, sabbats, features, history, figures, plants and stones are now translated into English by hand. Until then, the flag at the top of every French page opens an automatic English translation. <a href="/" hreflang="fr">Visit the French site</a>.</aside>
-<div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a><a class="btn ghost" href="/en/rituals/">The rituals</a><a class="btn ghost" href="/en/sabbats/">The Wheel of the Year</a><a class="btn ghost" href="/en/history/">A history of witchcraft</a><a class="btn ghost" href="/en/plants-and-stones/">Plants &amp; stones</a></div></div></section>` });
+<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit is written in French. The whole grimoire is now translated into English by hand: spells, rituals, sabbats, features, history, correspondences and divination. Until then, the flag at the top of every French page opens an automatic English translation. <a href="/" hreflang="fr">Visit the French site</a>.</aside>
+<div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a><a class="btn ghost" href="/en/rituals/">The rituals</a><a class="btn ghost" href="/en/sabbats/">The Wheel of the Year</a><a class="btn ghost" href="/en/history/">A history of witchcraft</a><a class="btn ghost" href="/en/plants-and-stones/">Plants &amp; stones</a><a class="btn ghost" href="/en/correspondences/">Correspondences</a><a class="btn ghost" href="/en/divination/">Divination &amp; tarot</a></div></div></section>` });
 add({ url: "/en/spells/", page: "en-spells", lang: "en", title: `All witchcraft spells (${SPELLS.length}) by chapter | Le Grimoire de Minuit`, desc: `Index of the ${SPELLS.length} spells in the Book of Shadows: protection, cleansing, binding, love, money and luck, healing, dreams, divination, glamour, elements, moon magic, sigils and Samhain.`,
   ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/spells/", "Spells"]], { url: "/en/spells/" }))],
   body: `${crumbsEN([["/en/", "Home"], [null, "Spells"]])}<section class="chap first" style="border-bottom:0">${head("The Spells", "Every spell in the grimoire", "Choose a chapter, then a spell. Each page gives the best moment to cast it, the ingredients, the ritual step by step, the incantation and the history of the spell.")}
@@ -699,6 +704,45 @@ if (ING_EN) {
 ${n ? `<div class="linkgrid">${i.spells.filter((x) => SPELLS_EN[x.id]).map((x) => `<a class="lcard" href="${enSpellUrl(x)}"><b>${esc(enOf(x).n)}</b><span>${esc(enOf(x).sub)}</span><em>${esc(CHAPTERS_EN[x.ch].n)}</em></a>`).join("")}</div>` : `<p class="subintro">No spell uses this ingredient yet.</p>`}
 <div class="cta-line"><a class="btn ghost" href="/en/plants-and-stones/">All plants &amp; stones</a><a class="btn ghost" href="/ingredients/${i.slug}/" hreflang="fr">Lire en français</a></div></div></section>` });
   }
+}
+
+/* ---------- English practice pages: correspondences, divination, tools, recipes ---------- */
+function moonSvgH(p) {
+  const r = 50, k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, top = "50,0", bot = "50,100", lit = (1 - k) / 2;
+  const d = p < 0.5 ? `M${top} A${r},${r} 0 0 1 ${bot} A${rx},${r} 0 0 ${k > 0 ? 0 : 1} ${top}Z` : `M${top} A${r},${r} 0 0 0 ${bot} A${rx},${r} 0 0 ${k > 0 ? 1 : 0} ${top}Z`;
+  return `<svg viewBox="-2 -2 104 104" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#221d2e" stroke="#3a3249"/>${lit > 0.995 ? '<circle cx="50" cy="50" r="50" fill="#e9dfc4"/>' : lit > 0.005 ? `<path d="${d}" fill="#e9dfc4"/>` : ""}</svg>`;
+}
+if (DAYS_EN) {
+  const nrmS = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const ingByName = Object.fromEntries(INGREDIENTS.map((i) => [nrmS(i.n), i]));
+  const ilEN = (frName, enName) => { const i = ingByName[nrmS(frName)] || ingByName[nrmS(frName.replace(/ officinale$/, ""))]; return i && ING_EN[i.slug] ? `<a href="/en/plants-and-stones/${ING_EN[i.slug].slug}/">${esc(enName)}</a>` : esc(enName); };
+  add({ url: "/en/correspondences/", page: "en-correspondences", lang: "en", title: "Magical correspondences: days, colours, herbs, stones and moons | Le Grimoire de Minuit", desc: "The correspondence tables of witchcraft: days and planets, the four elements, candle colours, 30 herbs, 24 stones, the phases of the moon and the full moons of the year.",
+    ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/correspondences/", "Correspondences"]], { url: "/en/correspondences/" }))],
+    body: `${crumbsEN([["/en/", "Home"], [null, "Correspondences"]])}<section class="chap first" style="border-bottom:0">${head("The Tables", "Correspondence tables", "English still carries the old gods in its weekdays: Monday is the Moon's day, Tuesday Tiw's, Wednesday Woden's, Thursday Thor's, Friday Frigg's and Saturday Saturn's. These ancient correspondences are the grammar of every spell.")}
+<div class="body-col"><h2 class="sub" style="font-size:30px;margin-bottom:22px">Days and planets</h2><div class="tbl-wrap"><table><thead><tr><th>Day</th><th>Planet</th><th>Colours</th><th>For…</th><th>Stone</th></tr></thead><tbody>${DAYS_EN.map((d) => `<tr><td>${d[0]}</td><td>${d[1]} ${d[2]}</td><td>${d[3]}</td><td>${d[4]}</td><td>${d[5]}</td></tr>`).join("")}</tbody></table></div>
+<div class="block"><h2 class="sub" style="font-size:30px;margin-bottom:22px">The elements</h2><p class="subintro">In the 16th century, the physician Paracelsus linked spirits to them: gnomes, sylphs, salamanders and undines.</p><div class="tbl-wrap"><table><thead><tr><th>Element</th><th>Direction</th><th>Season</th><th>Tools</th><th>Signs</th><th>For…</th><th>Spirits</th></tr></thead><tbody>${ELEMENTS_EN.map((d) => `<tr>${d.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+<div class="block"><h2 class="sub" style="font-size:30px;margin-bottom:22px">Candle colours</h2><div class="swatches">${COLORS_EN.map((c, k) => `<div class="sw"><i style="background:${ctx.COLORS[k][1]}"></i><span><b>${c[0]}</b>${esc(c[1])}</span></div>`).join("")}</div></div>
+<div class="block corr-grid"><div><h2 class="sub" style="font-size:30px;margin-bottom:22px">The herbal</h2><dl class="herb">${HERBS_EN.map((h, k) => `<dt>${ilEN(ctx.HERBS[k][0], h[0])}</dt><dd>${esc(h[1])}</dd>`).join("")}</dl></div><div><h2 class="sub" style="font-size:30px;margin-bottom:22px">The stones</h2><dl class="herb">${STONES_EN.map((h, k) => `<dt>${ilEN(ctx.STONES[k][0], h[0])}</dt><dd>${esc(h[1])}</dd>`).join("")}</dl></div></div>
+<div class="block"><h2 class="sub" style="font-size:30px;margin-bottom:22px">The phases of the moon</h2><div class="phases">${PHASES_EN.map((l) => `<div class="phase">${moonSvgH(l[0])}<h3 class="t18">${l[1]}</h3><p>${l[2]}</p></div>`).join("")}</div></div>
+<div class="block"><h2 class="sub" style="font-size:30px;margin-bottom:22px">The full moons of the year</h2><p class="subintro">The traditional names from the North American almanac, which witches use for their esbats.</p><div class="moons">${MOONS_EN.map((m) => `<div><span class="label">${m[0]}</span><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`).join("")}</div></div></div></section>` });
+}
+if (TAROT_EN) {
+  add({ url: "/en/divination/", page: "en-divination", lang: "en", title: "Divination: the 22 tarot major arcana, candle flames, wax and tea leaves | Le Grimoire de Minuit", desc: "The meaning of the 22 major arcana of the Tarot de Marseille, upright and reversed, the language of the candle flame and a dictionary of shapes for reading tea leaves and wax.",
+    ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/divination/", "Divination"]], { url: "/en/divination/" }))],
+    body: `${crumbsEN([["/en/", "Home"], [null, "Divination"]])}<section class="chap first" style="border-bottom:0">${head("Divination", "Reading the signs", "Tarot, flame, wax and tea leaves. Ask a clear question, breathe, and let the first impression come.")}
+<div class="body-col"><div class="block" style="margin-top:0"><h2 class="sub" style="font-size:30px;margin-bottom:22px">The twenty-two major arcana</h2><p class="subintro">The cards of the Tarot de Marseille, with their upright and reversed meanings.</p><div class="arcana">${TAROT_EN.map((c, n) => `<div><i>${TAROTIMG[n] ? `<img src="${TAROTIMG[n]}" width="44" height="81" loading="lazy" alt="">` : c[0]}</i><span><b>${esc(c[1])}</b><br>${esc(c[2])}<small>Reversed: ${esc(c[3])}</small></span></div>`).join("")}</div>${Object.keys(TAROTIMG).length ? `<p class="tcredit">Cards: Tarot of Jean Dodal, Lyon, c. 1701. Public domain, <a href="https://commons.wikimedia.org/wiki/Category:Jean_Dodal_tarot" target="_blank" rel="noopener">Wikimedia Commons</a>.</p>` : ""}</div>
+<div class="block"><h2 class="sub" style="font-size:30px;margin-bottom:22px">The language of the flame</h2><p class="subintro">During a candle spell, witches watch the flame, the smoke and the wax. First check there is no draught and the wick is not too long.</p><div class="tbl-wrap"><table><thead><tr><th>Sign</th><th>What it means</th></tr></thead><tbody>${CANDLE_EN.map((c) => `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td></tr>`).join("")}</tbody></table></div></div>
+<div class="block"><h2 class="sub" style="font-size:30px;margin-bottom:22px">A dictionary of shapes</h2><p class="subintro">For reading tea leaves, coffee grounds or wax set in cold water. See also <a href="/en/spells/tea-leaf-reading/">tea-leaf reading</a> and <a href="/en/spells/wax-reading-ceromancy/">ceromancy</a>.</p><div class="symgrid">${SYMBOLS_EN.map((x) => `<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("")}</div></div></div></section>` });
+}
+if (TOOLS_EN) {
+  add({ url: "/en/tools/", page: "en-tools", lang: "en", title: "The witch's tools: athame, wand, chalice, cauldron… | Le Grimoire de Minuit", desc: "Athame, wand, chalice, pentacle, cauldron, besom, bolline, candles, Book of Shadows: the role, element and budget alternative for every witchcraft tool.",
+    ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/tools/", "Tools"]], { url: "/en/tools/" }))],
+    body: `${crumbsEN([["/en/", "Home"], [null, "Tools"]])}<section class="chap first" style="border-bottom:0">${head("The Tools", "The witch's tools", "Most of them come from the ceremonial magic grimoires of the Renaissance, such as the Key of Solomon, taken up by Gerald Gardner. None is compulsory.")}<div class="cards body-col">${TOOLS_EN.map((t) => `<article class="card"><p class="label">${esc(t.e)}</p><h2 class="t25">${esc(t.n)}</h2><p>${esc(t.t)}</p><p class="alt">${esc(t.a)}</p></article>`).join("")}</div></section>` });
+}
+if (RECIPES_EN) {
+  add({ url: "/en/recipes/", page: "en-recipes", lang: "en", title: "Witch recipes: black salt, moon water, incense and magical oils | Le Grimoire de Minuit", desc: "Black salt, moon water, sun water, protection incense, magical oils, rose water, four thieves vinegar: the basic preparations of the grimoire.",
+    ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/recipes/", "Recipes"]], { url: "/en/recipes/" }))],
+    body: `${crumbsEN([["/en/", "Home"], [null, "Recipes"]])}<section class="chap first" style="border-bottom:0">${head("The Stillroom", "Recipes of the grimoire", "Salts, waters, incense and oils: the basic preparations you keep in stock, in labelled and dated jars.")}<div class="recs body-col">${RECIPES_EN.map((r) => `<article class="rec"><p class="label">${esc(r.c)}</p><h2 class="t24">${esc(r.n)}</h2><dl><div><dt>Ingredients</dt><dd>${esc(r.ing)}</dd></div><div><dt>Method</dt><dd>${esc(r.m)}</dd></div><div><dt>Uses</dt><dd>${esc(r.u)}</dd></div></dl></article>`).join("")}</div></section>` });
 }
 
 /* ---------- lettre d'information ---------- */
