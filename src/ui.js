@@ -27,3 +27,16 @@ var today=new Date(),td=today.getFullYear()+"-"+("0"+(today.getMonth()+1)).slice
 document.querySelectorAll(".lettre[data-date]").forEach(function(el){var on=el.getAttribute("data-date")<=td;el.hidden=!on;if(on)shown++});
 var lv=$("#lettre-vide");if(lv&&document.querySelector(".lettre[data-date]"))lv.hidden=shown>0;
 })();
+
+/* drapeau : lire la page en anglais (traduction automatique Google) ou revenir au français */
+(function () {
+  var a = document.getElementById("lang-btn"); if (!a) return;
+  var SITE = "https://grimoire.endam-digital.com", PROXY = "https://grimoire-endam--digital-com.translate.goog";
+  var inProxy = /\.translate\.goog$/.test(location.hostname);
+  if (inProxy) { document.documentElement.classList.add("tr-en"); a.title = "Lire en français"; a.setAttribute("aria-label", "Lire cette page en français"); a.setAttribute("hreflang", "fr"); a.setAttribute("lang", "fr"); }
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    var p = location.pathname, h = location.hash;
+    location.href = inProxy ? SITE + p + h : PROXY + p + "?_x_tr_sl=fr&_x_tr_tl=en&_x_tr_hl=en" + h;
+  });
+})();

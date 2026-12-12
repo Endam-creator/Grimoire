@@ -756,3 +756,8 @@ html,body{overflow-x:clip}
   .bk-mini{grid-template-columns:96px 1fr;padding:16px;gap:16px}
 }
 @media print{.bk-ad{display:none}}
+/* drapeau de traduction */
+.lang-btn svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.18);opacity:.85;transition:opacity .2s}
+.lang-btn:hover svg{opacity:1}
+.lang-btn .fl-fr,.tr-en .lang-btn .fl-en{display:none}
+.tr-en .lang-btn .fl-fr{display:block}
