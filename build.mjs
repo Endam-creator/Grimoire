@@ -1066,4 +1066,10 @@ write(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<u
 }
 rm(RAW);
 console.log(`${pages.length} pages générées dans docs/`);
+/* Garde-fou bilingue : toute page française doit avoir sa version anglaise (ALT_FR_EN), sauf les pages volontairement en français */
+const FR_ONLY = /^\/(404\.html$|(lettre|contact|livres|mentions-legales|nouveautes|a-propos|livre-des-ombres|atelier)\/)/;
+const sansEN = pages.filter((p) => p.lang !== "en" && !ALT_FR_EN[p.url] && !FR_ONLY.test(p.url)).map((p) => p.url);
+const nEN = pages.filter((p) => p.lang === "en").length;
+if (sansEN.length) console.log(`\n⚠ ${sansEN.length} page(s) française(s) SANS version anglaise :\n  ${sansEN.join("\n  ")}\n  → traduire et ajouter la correspondance dans ALT_FR_EN.\n`);
+else console.log(`✓ Bilingue : chaque page française a sa version anglaise (${nEN} pages en anglais).`);
 if (errors.length) { console.log("ERREURS JS :\n" + errors.join("\n")); process.exitCode = 1; }

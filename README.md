@@ -45,6 +45,17 @@ Le site complet est réécrit dans `docs/` (pages pré-rendues pour Google, poli
 
 Un nouveau sort ajouté dans `src/spells*.js` obtient automatiquement sa page `/sorts/<nom-du-sort>/`, son entrée dans le sitemap et ses données structurées.
 
+
+## Règle : tout contenu en français ET en anglais
+
+Chaque nouveau contenu du site (sort, rituel, dossier, fiche, page) est publié dans les deux langues, dans le même commit :
+
+- la page française, comme d'habitude ;
+- sa traduction anglaise faite à la main, dans `src/en/` (sorts : `spells-en-*.js`, dossiers : `dossier-*.js`, etc.) ;
+- la correspondance des deux adresses dans `ALT_FR_EN` (build.mjs), pour les liens hreflang et le drapeau.
+
+À la fin de `node build.mjs`, un garde-fou liste toute page française sans version anglaise. La construction doit afficher « ✓ Bilingue ». Seules exceptions, volontairement en français : la lettre, le contact, les livres, les nouveautés, les mentions légales, l'à-propos, le Livre des Ombres à feuilleter et l'atelier.
+
 ## Statistiques de visite
 
 Le site envoie ses statistiques (sans cookies, conforme RGPD) à **GoatCounter**, sur le compte `grimoire-endam`.
