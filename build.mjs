@@ -35,13 +35,14 @@ const { CHAPTERS, SPELLS, RIT, SAB, TOOLS, RECIPES, ERAS, FIGURES, GLOSS, DOSSIE
 /* version anglaise : traductions dans src/en/*.js (mêmes identifiants que les sorts français) */
 const ENDIR = path.join(ROOT, "src", "en");
 vm.runInContext(fs.readdirSync(ENDIR).filter((f) => f.endsWith(".js")).sort().map((f) => fs.readFileSync(path.join(ENDIR, f), "utf8")).join("\n"), ctx);
-const { SPELLS_EN, CHAPTERS_EN, SAB_EN, RIT_EN } = ctx;
+const { SPELLS_EN, CHAPTERS_EN, SAB_EN, RIT_EN, DOSSIERS_EN = {} } = ctx;
 const enOf = (s) => SPELLS_EN[s.id];
 const enSpellUrl = (s) => `/en/spells/${SPELLS_EN[s.id].slug}/`;
 // correspondances français <-> anglais (balises hreflang et drapeau)
 const ALT_FR_EN = { "/": "/en/", "/sorts/": "/en/spells/" };
 for (const s of SPELLS) if (SPELLS_EN[s.id]) ALT_FR_EN[`/sorts/${s.slug}/`] = enSpellUrl(s);
 if (SAB_EN) { ALT_FR_EN["/sabbats/"] = "/en/sabbats/"; for (const sb of SAB) if (SAB_EN[sb.id]) ALT_FR_EN[`/sabbats/${sb.slug}/`] = `/en/sabbats/${SAB_EN[sb.id].slug}/`; }
+if (Object.keys(DOSSIERS_EN).length) { ALT_FR_EN["/dossiers/"] = "/en/dossiers/"; for (const d of DOSSIERS) if (DOSSIERS_EN[d.slug]) ALT_FR_EN[`/dossiers/${d.slug}/`] = `/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`; }
 if (RIT_EN) { ALT_FR_EN["/rituels/"] = "/en/rituals/"; for (const r of RIT) if (RIT_EN[r.id]) ALT_FR_EN[`/rituels/${r.slug}/`] = `/en/rituals/${RIT_EN[r.id].slug}/`; }
 const ALT_EN_FR = Object.fromEntries(Object.entries(ALT_FR_EN).map(([f, e]) => [e, f]));
 
@@ -176,8 +177,8 @@ const ANALYTICS = GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER
 
 const FLAG_EN = `<svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`;
 const FLAG_FR = `<svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg>`;
-const NAV_EN = [["/en/spells/", "Spells", "en-spells"], ["/en/rituals/", "Rituals", "en-rituals"], ["/en/sabbats/", "Sabbats", "en-sabbats"], ["/en/spells/#protection-spells", "Protection"], ["/en/spells/#love-spells", "Love"], ["/en/spells/#money-and-luck-spells", "Prosperity"], ["/en/spells/#moon-magic", "Moon magic"]];
-const ENSEC = { "en-spell": "en-spells", "en-ritual": "en-rituals", "en-sabbat": "en-sabbats" };
+const NAV_EN = [["/en/spells/", "Spells", "en-spells"], ["/en/rituals/", "Rituals", "en-rituals"], ["/en/sabbats/", "Sabbats", "en-sabbats"], ["/en/dossiers/", "Features", "en-dossiers"], ["/en/spells/#protection-spells", "Protection"], ["/en/spells/#love-spells", "Love"], ["/en/spells/#moon-magic", "Moon magic"]];
+const ENSEC = { "en-spell": "en-spells", "en-ritual": "en-rituals", "en-sabbat": "en-sabbats", "en-dossier": "en-dossiers" };
 function headerEN(page, alt) {
   const fr = alt || "/";
   return `<header class="topbar"><div class="topbar-in">
@@ -218,8 +219,8 @@ function footerEN() {
   const col = (t, l) => `<div><h2>${t}</h2><ul>${l.map(([h, x]) => `<li><a href="${h}"${h.startsWith("/en/") ? "" : ' hreflang="fr"'}>${x}</a></li>`).join("")}</ul></div>`;
   return `<footer class="site-foot">
 <div><a class="brand" href="/en/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>An online grimoire of witchcraft: spells, rituals and traditions from European folk magic, with their history. Written in French, translated into English. For cultural purposes. A project by <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a>.</p></div>
-${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ...Object.values(CHAPTERS_EN).slice(0, 4).map((c) => [`/en/spells/#${c.slug}`, c.n])])}
-${col("More spells", Object.values(CHAPTERS_EN).slice(4).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
+${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ["/en/dossiers/", "Features"], ...DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).slice(0, 3).map((d) => [`/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`, DOSSIERS_EN[d.slug].n])])}
+${col("Spells by chapter", Object.values(CHAPTERS_EN).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
 ${col("En français", [["/", "Le Grimoire de Minuit"], ["/livres/", "The books (Amazon, in French)"], ["/histoire/", "History of witchcraft (FR)"], ["/mentions-legales/", "Legal notice (FR)"]])}
 </footer>`;
 }
@@ -308,7 +309,7 @@ const add = (p) => pages.push(p);
 
 // Fil des nouveautés : ajoute une ligne en haut à chaque mise à jour du site (la plus récente en premier).
 const NEWS = [
-  ["2026-12-13", "/en/sabbats/", "Les sabbats et les rituels en anglais", "Les huit sabbats de la roue de l’année et les dix rituels, traduits pour les lecteurs anglophones."],
+  ["2026-12-13", "/en/dossiers/", "Les sabbats, les rituels et les dossiers en anglais", "Les huit sabbats, les dix rituels et les huit grands dossiers (Salem, magie noire, vaudou…), traduits pour les lecteurs anglophones."],
   ["2026-12-12", "/en/", "Le Grimoire de Minuit en anglais", "Les 57 sorts traduits en anglais, avec leur propre page : le grimoire s’ouvre aux lecteurs anglophones."],
   ["2026-11-25", "/livres/", "Le Livre des Ombres et le Calendrier lunaire 2027 en vrais livres", "L’édition illustrée du grimoire (194 pages) et le calendrier des lunes et des sabbats de 2027, sur Amazon."],
   ["2026-10-28", "/dossiers/salem/#serie", "La série « Salem » : vrai ou faux ?", "Mary Sibley, John Alden, les Mather, Tituba : ce que la série invente et ce qui est vrai."],
@@ -450,7 +451,8 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 <div class="body-col">${RULES_EN}
 <h2 class="sub t30" style="margin-top:48px">Start here</h2><div class="linkgrid">${EN_FEAT.map((id) => lcardEN(SPELLS.find((x) => x.id === id))).join("")}</div>
 <h2 class="sub t30" style="margin-top:48px">The chapters</h2><div class="linkgrid">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length; return `<a class="lcard" href="/en/spells/#${ce.slug}"><b>${c.r}. ${esc(ce.n)}</b><span>${esc(ce.i.split(". ")[0])}.</span><em>${n} spells</em></a>`; }).join("")}</div>
-<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit is written in French. The spells, rituals and sabbats are now translated into English by hand, and more sections will follow. Until then, the flag at the top of every French page opens an automatic English translation. <a href="/" hreflang="fr">Visit the French site</a>.</aside>
+<h2 class="sub t30" style="margin-top:48px">The features</h2><div class="linkgrid">${DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).map((d) => { const e = DOSSIERS_EN[d.slug]; return `<a class="lcard" href="/en/dossiers/${e.slug}/"><b>${esc(e.n)}</b><span>${esc(clip(e.dek, 110))}</span><em>${esc(e.kicker.replace(/^Feature · /, ""))}</em></a>`; }).join("")}</div>
+<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit is written in French. The spells, rituals, sabbats and features are now translated into English by hand, and more sections will follow. Until then, the flag at the top of every French page opens an automatic English translation. <a href="/" hreflang="fr">Visit the French site</a>.</aside>
 <div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a><a class="btn ghost" href="/en/rituals/">The rituals</a><a class="btn ghost" href="/en/sabbats/">The Wheel of the Year</a></div></div></section>` });
 add({ url: "/en/spells/", page: "en-spells", lang: "en", title: `All witchcraft spells (${SPELLS.length}) by chapter | Le Grimoire de Minuit`, desc: `Index of the ${SPELLS.length} spells in the Book of Shadows: protection, cleansing, binding, love, money and luck, healing, dreams, divination, glamour, elements, moon magic, sigils and Samhain.`,
   ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/spells/", "Spells"]], { url: "/en/spells/" }))],
@@ -608,6 +610,44 @@ ${ASK(url, "ce dossier")}<section class="dsec"><h2>Sources</h2><ul class="source
 </div></div></article>` });
 }
 
+
+/* ---------- English features (dossiers) ---------- */
+const enHref = (h) => ALT_FR_EN[h] || h;
+function blockEN(bk) {
+  if (bk.p) return `<p>${esc(bk.p)}</p>`;
+  if (bk.note) return `<aside class="dnote">${esc(bk.note)}</aside>`;
+  if (bk.quote) return `<blockquote class="dquote"><p>“${esc(bk.quote)}”</p><cite>${esc(bk.by)}</cite></blockquote>`;
+  if (bk.timeline) return `<ol class="timeline dtl">${bk.timeline.map((x) => `<li><span class="yr">${esc(x[0])}</span><div><h3 class="t21">${esc(x[1])}</h3><p>${esc(x[2])}</p></div></li>`).join("")}</ol>`;
+  if (bk.people) return `<div class="people">${bk.people.map((x) => `<div class="person"><p class="label">${esc(x[1])} 1692</p><h3>${esc(x[0])}</h3><p>${esc(x[2])}</p></div>`).join("")}</div>`;
+  if (bk.links) return `<div class="linkgrid" style="margin:18px 0">${bk.links.map((x) => { const h = enHref(x[0]); return `<a class="lcard" href="${h}"${h.startsWith("/en/") ? "" : ' hreflang="fr"'}><b>${esc(x[1])}</b><span>${esc(x[2])}</span></a>`; }).join("")}</div>`;
+  if (bk.cards) return `<div class="dcards">${bk.cards.map((x) => `<div class="dcard"><h3>${esc(x[0])}</h3><p class="dsub">${esc(x[1])}</p><p>${esc(x[2])}</p></div>`).join("")}</div>`;
+  return "";
+}
+const DEN = DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]);
+if (DEN.length) {
+  const dUrl = (d) => `/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`;
+  add({ url: "/en/dossiers/", page: "en-dossiers", lang: "en", title: "Features: the Salem witch trials, male witches, black magic, Vodou, witch movies | Le Grimoire de Minuit", desc: "Long-read features from Le Grimoire de Minuit: the Salem witch trials of 1692, the forgotten male witches, the history of black magic, Vodou, witch or shaman, witchcraft in France, All Saints' Day and the best witch movies.",
+    ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/dossiers/", "Features"]], { url: "/en/dossiers/" }))],
+    body: `${crumbsEN([["/en/", "Home"], [null, "Features"]])}<section class="chap first" style="border-bottom:0">${head("The Features", "The great features", "Long reads to understand the affairs and traditions that shaped the image of the witch.")}
+<div class="body-col dlist">${DEN.map((d) => { const e = DOSSIERS_EN[d.slug], im = IMG[((IMGPLACE.dossier || {})[d.slug] || [])[0]]; return `<a class="dteaser" href="${dUrl(d)}">${im ? `<img class="dimg" src="${im.src2}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async" alt="" title="${esc(im.cap)}">` : `<div class="dimg dimg-none" aria-hidden="true">${MOONICON}</div>`}<p class="label">${esc(e.kicker)}</p><h2>${esc(e.n)}</h2><p>${esc(e.dek)}</p><span class="btn small">Read the feature →</span></a>`; }).join("")}</div></section>` });
+  for (const d of DEN) {
+    const e = DOSSIERS_EN[d.slug], url = dUrl(d), other = DEN.filter((x) => x !== d), pics = (IMGPLACE.dossier || {})[d.slug] || [];
+    add({ url, page: "en-dossier", lang: "en", type: "article", title: `${e.title} | Le Grimoire de Minuit`, desc: e.desc,
+      ld: [{ "@context": "https://schema.org", "@type": "Article", headline: e.n, description: e.desc, inLanguage: "en", url: SITE + url, image: SITE + "/assets/og.png", author: { "@type": "Organization", name: "Endam Digital" }, publisher: { "@type": "Organization", name: "Le Grimoire de Minuit" } }, crumbsLD(Object.assign([["/en/", "Home"], ["/en/dossiers/", "Features"], [url, e.n]], { url }))],
+      body: `${crumbsEN([["/en/", "Home"], ["/en/dossiers/", "Features"], [null, e.n]])}
+<article class="dossier">
+<header class="dhead"><p class="label">${esc(e.kicker)}</p><h1>${esc(e.n)}</h1><p class="dek">${esc(e.dek)}</p></header>
+<div class="stat-row dfacts">${e.facts.map((f) => `<div class="stat"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>
+<div class="dgrid">
+<nav class="dtoc" aria-label="Contents"><p class="label">Contents</p><ol>${e.sections.map((x) => `<li><a href="#${x.id}">${esc(x.h)}</a></li>`).join("")}</ol></nav>
+<div class="dbody"><p class="dlede">${esc(e.lede)}</p>
+${fig(pics[0])}
+${e.sections.map((x, i) => `${i === 3 ? fig(pics[1]) : ""}<section class="dsec" id="${x.id}"><h2>${esc(x.h)}</h2>${x.body.map(blockEN).join("\n")}</section>`).join("\n")}
+<section class="dsec"><h2>Sources</h2><ul class="sources" style="columns:1">${e.sources.map((x) => `<li><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a> — ${esc(x[2])}</li>`).join("")}</ul></section>
+<div class="cta-line">${other.map((o) => `<a class="btn" href="${dUrl(o)}">Read next: ${esc(DOSSIERS_EN[o.slug].n)}</a>`).join("")}<a class="btn ghost" href="/dossiers/${d.slug}/" hreflang="fr">Lire en français</a></div>
+</div></div></article>` });
+  }
+}
 
 /* ---------- lettre d'information ---------- */
 function NL() {
