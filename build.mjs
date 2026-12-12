@@ -181,7 +181,7 @@ const SECTION = { sort: "sorts", rituel: "rituels", sabbat: "sabbats", dossier: 
 const MOONICON = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2Z" fill="none" stroke="#d9a95b" stroke-width="1.4"/><circle cx="18.5" cy="6" r="1" fill="#d9a95b"/></svg>`;
 let VER = "1";
 // pages qui ont besoin des données et du moteur de rendu (les autres sont entièrement statiques)
-const APPPAGES = new Set(["home", "livre", "sorts", "sort", "atelier", "rituels", "rituel", "sabbats", "sabbat", "outils", "recettes", "divination", "correspondances", "histoire", "figures", "glossaire", "apropos"]);
+const APPPAGES = new Set(["en-home", "home", "livre", "sorts", "sort", "atelier", "rituels", "rituel", "sabbats", "sabbat", "outils", "recettes", "divination", "correspondances", "histoire", "figures", "glossaire", "apropos"]);
 const GOATCOUNTER = "grimoire-endam";
 const NEWSLETTER = "grimoiredeminuit"; // compte Buttondown (vide = formulaire masqué) // compte GoatCounter (vide = désactivé)
 const ANALYTICS = GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : "";
@@ -459,15 +459,46 @@ const RULES_EN = `<div class="rules" aria-label="The rules of the grimoire">
 <div><b>Free will</b><p>You never force another person's will. You work on yourself or on a situation, never on someone else's heart.</p></div>
 <div><b>Watch the flame</b><p>A candle is never left alone. Toxic plants are not touched. Magic does not replace a doctor.</p></div></div>`;
 const EN_FEAT = ["bouteille", "eaudelune", "sigil", "coupure", "selnoir", "armoise", "abondance", "esbatlune"];
-add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit — witchcraft spells, rituals and folklore", desc: `A witch's grimoire in English: ${SPELLS.length} spells from European folk magic and modern witchcraft, each with ingredients, a step-by-step ritual, an incantation and its true history.`,
-  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Le Grimoire de Minuit", url: SITE + "/en/", inLanguage: "en", description: "Online witchcraft grimoire: spells, rituals and the history of witchcraft." }],
-  body: `<section class="chap first" style="border-bottom:0">${head("The Grimoire", "A Book of Shadows, open to all", `${SPELLS.length} spells from European folk magic, Wicca and modern witchcraft, gathered in ${CHAPTERS.length} chapters. Each one tells you when to cast it, what you need, every step of the ritual, the words to say, and where the spell really comes from.`)}
-<div class="body-col">${RULES_EN}
-<h2 class="sub t30" style="margin-top:48px">Start here</h2><div class="linkgrid">${EN_FEAT.map((id) => lcardEN(SPELLS.find((x) => x.id === id))).join("")}</div>
-<h2 class="sub t30" style="margin-top:48px">The chapters</h2><div class="linkgrid">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length; return `<a class="lcard" href="/en/spells/#${ce.slug}"><b>${c.r}. ${esc(ce.n)}</b><span>${esc(ce.i.split(". ")[0])}.</span><em>${n} spells</em></a>`; }).join("")}</div>
-<h2 class="sub t30" style="margin-top:48px">The features</h2><div class="linkgrid">${DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).map((d) => { const e = DOSSIERS_EN[d.slug]; return `<a class="lcard" href="/en/dossiers/${e.slug}/"><b>${esc(e.n)}</b><span>${esc(clip(e.dek, 110))}</span><em>${esc(e.kicker.replace(/^Feature · /, ""))}</em></a>`; }).join("")}</div>
-<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit is written in French. The whole grimoire is now translated into English by hand: spells, rituals, sabbats, features, history, correspondences and divination. Until then, the flag at the top of every French page opens an automatic English translation. <a href="/" hreflang="fr">Visit the French site</a>.</aside>
-<div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a><a class="btn ghost" href="/en/rituals/">The rituals</a><a class="btn ghost" href="/en/sabbats/">The Wheel of the Year</a><a class="btn ghost" href="/en/history/">A history of witchcraft</a><a class="btn ghost" href="/en/plants-and-stones/">Plants &amp; stones</a><a class="btn ghost" href="/en/correspondences/">Correspondences</a><a class="btn ghost" href="/en/divination/">Divination &amp; tarot</a></div></div></section>` });
+const ENHOME = () => {
+  const sp = {}; SPELLS.forEach((x) => { const e = enOf(x); if (e) sp[x.id] = [e.n, enSpellUrl(x)]; });
+  const ch = {}; CHAPTERS.forEach((c) => { ch[c.id] = CHAPTERS_EN[c.id].n; });
+  const sb = {}; SAB.forEach((x) => { const e = SAB_EN && SAB_EN[x.id]; if (e) sb[x.id] = [e.when, e.t[0], `/en/sabbats/${e.slug}/`]; });
+  return JSON.stringify({ sp, ch, sb }).replace(/</g, "\\u003c");
+};
+add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit — witchcraft spells, rituals and folklore", desc: `A witch's grimoire in English: ${SPELLS.length} spells from European folk magic and modern witchcraft, ${RIT.length} rituals, the eight sabbats, tonight's moon, the tarot, correspondences and the true history of witchcraft.`,
+  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Le Grimoire de Minuit", alternateName: "Grimoire de Minuit", url: SITE + "/en/", inLanguage: "en", publisher: { "@id": SITE + "/#organisation" }, description: "Online witchcraft grimoire: spells, rituals, sabbats and the history of witchcraft." }],
+  body: `<section class="hero hero-art">
+<div><p class="label">A complete grimoire · history, rituals &amp; spells</p>
+<h1 style="margin-top:14px">Le Grimoire de Minuit<em>a Book of Shadows to leaf through, from the witch trials of the past to the witches of today</em></h1>
+<p class="lede">From Greek binding tablets to the witch bottles buried under English thresholds, from the pedlars’ Petit Albert to Gerald Gardner’s Wicca, this grimoire gathers what witches have written, practised and handed down. Open the Book of Shadows, cast your circle and follow the Wheel of the Year.</p>
+<div class="hero-links"><a class="btn" href="/en/spells/">Open the Book of Shadows</a><a class="btn ghost" href="/en/rituals/">The rituals</a><a class="btn ghost" href="/en/history/">Read the history</a></div>
+<div class="hero-count"><span><b>${SPELLS.length}</b>spells</span><span><b>${CHAPTERS.length}</b>chapters</span><span><b>${RIT.length}</b>rituals</span><span><b>8</b>sabbats</span><span><b>${RECIPES.length}</b>recipes</span></div></div>
+<p class="hero-credit">Francisco de Goya, <i>Witches’ Flight</i>, 1798. Museo del Prado.</p>
+<aside class="moon-card" aria-labelledby="moon-title"><p class="label"><span id="moon-title">Tonight’s moon</span><span id="moon-date"></span></p>
+<div class="moon-fig"><svg id="moon-svg" viewBox="-4 -4 108 108" role="img" aria-label="Current phase of the moon"></svg></div>
+<p class="moon-name" id="moon-name"></p><p class="moon-meta" id="moon-meta"></p><p class="moon-advice" id="moon-advice"></p><div class="tonight" id="tonight" aria-label="Spells for tonight"></div></aside>
+</section>
+<script>window.ENHOME=${ENHOME()}</script>
+<section class="chap"><div class="chap-head"><p class="chap-num">The Book</p><div><h2>Thirteen chapters of spells</h2><p>Every spell has its own page: the right moment, the ingredients, the ritual step by step, the incantation, the variations and its history.</p></div></div>
+<div class="body-col"><div class="chapcards">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length, im = chImgH(c.id, "chthumb"); return `<a class="chapcard${im ? " hasimg" : ""}" href="/en/spells/#${ce.slug}">${im}<i style="background:${c.c}">${c.r}</i><span><b>${esc(ce.n)}</b><span>${n} spells</span></span></a>`; }).join("")}</div><div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a></div></div></section>
+<section class="chap"><div class="body-col" style="margin-left:0"><div class="sabteaser" id="sabteaser"></div></div></section>
+<section class="chap"><div class="chap-head"><p class="chap-num">The Rules</p><div><h2>Before you begin</h2><p>Four principles run through the whole grimoire.</p></div></div>
+<div class="body-col">${RULES_EN}</div></section>
+<section class="chap"><div class="chap-head"><p class="chap-num">Features</p><div><h2>Stories from the dark</h2></div></div>
+<div class="body-col"><div class="linkgrid">${DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).map((d) => { const e = DOSSIERS_EN[d.slug]; return `<a class="lcard" href="/en/dossiers/${e.slug}/"><b>${esc(e.n)}</b><span>${esc(clip(e.dek, 110))}</span><em>${esc(e.kicker.replace(/^Feature · /, ""))}</em></a>`; }).join("")}</div></div></section>
+<section class="chap" style="border-bottom:0"><div class="chap-head"><p class="chap-num">Explore</p><div><h2>The whole grimoire</h2></div></div>
+<div class="body-col"><div class="explore">
+<a href="/en/rituals/"><b>The rituals</b><span>Circle, altar, dedication, esbat…</span></a>
+<a href="/en/sabbats/"><b>The sabbats</b><span>The Wheel of the Year and its eight festivals</span></a>
+<a href="/en/divination/"><b>Divination</b><span>Tarot, flame, wax and tea leaves</span></a>
+<a href="/en/correspondences/"><b>Correspondences</b><span>Days, colours, plants, stones, moons</span></a>
+<a href="/en/recipes/"><b>Recipes</b><span>Black salt, moon water, incense, oils</span></a>
+<a href="/en/plants-and-stones/"><b>Plants &amp; stones</b><span>The witch’s herbarium and stones</span></a>
+<a href="/en/dossiers/"><b>The features</b><span>Salem, black magic, the forgotten male witches…</span></a>
+<a href="/en/history/"><b>The history</b><span>Four thousand years of magic and trials</span></a>
+<a href="/en/figures/"><b>The figures</b><span>From Circe to Doreen Valiente</span></a>
+</div>
+<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit was first written in French, and every page has been translated into English by hand. <a href="/" hreflang="fr">Visit the French site</a>.</aside></div></section>` });
 add({ url: "/en/spells/", page: "en-spells", lang: "en", title: `All witchcraft spells (${SPELLS.length}) by chapter | Le Grimoire de Minuit`, desc: `Index of the ${SPELLS.length} spells in the Book of Shadows: protection, cleansing, binding, love, money and luck, healing, dreams, divination, glamour, elements, moon magic, sigils and Samhain.`,
   ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/spells/", "Spells"]], { url: "/en/spells/" }))],
   body: `${crumbsEN([["/en/", "Home"], [null, "Spells"]])}<section class="chap first" style="border-bottom:0">${head("The Spells", "Every spell in the grimoire", "Choose a chapter, then a spell. Each page gives the best moment to cast it, the ingredients, the ritual step by step, the incantation and the history of the spell.")}

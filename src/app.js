@@ -204,6 +204,22 @@ var R={
   $("#chapcards").innerHTML=cs.map(function(c){var n=SPELLS.filter(function(s){return s.ch===c.id}).length,se=c.id==="samhain";return'<a class="chapcard'+(se?' season':'')+(chIm(c.id)?' hasimg':'')+'" href="'+(se?'/sabbats/samhain/':'/sorts/#'+c.id)+'">'+chImg(c.id,'chthumb')+'<i style="background:'+c.c+'">'+c.r+'</i><span><b>'+esc(c.n)+'</b><span>'+(se?'De saison · '+n+' sorts pour la nuit du 31 octobre':n+' sorts')+'</span></span></a>'}).join("");
   var ns=nextSabbat();$("#sabteaser").innerHTML='<div><p class="label">Prochain sabbat</p><h3>'+esc(ns.sb.n)+'</h3></div><p>'+esc(ns.sb.when)+(ns.days>0?" · dans "+ns.days+" jour"+(ns.days>1?"s":""):" · aujourd’hui")+'. '+esc(ns.sb.t[0])+'</p><a class="btn" href="/sabbats/'+ns.sb.slug+'/">Préparer '+esc(ns.sb.n)+'</a>';
  },
+ "en-home":function(){
+  var M=window.ENHOME;if(!M)return;
+  var EN=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent","New moon"];
+  var EA=["A time of rest and seeds. Write down your intentions for the cycle ahead.","The energy is rising: the moment for spells of attraction, luck and new beginnings.","A time of effort and decisions. Spells of courage and perseverance.","Refine and nourish. Strengthen what you began at the new moon.","The peak of the cycle. Charge your stones and your water; work gratitude and divination.","A time of sharing and thanks. Begin to sort and clear.","Cut and let go. The moment for cord-cutting and banishing spells.","Cleansing, purifying the house, resting before renewal.","A time of rest and seeds. Write down your intentions for the cycle ahead."];
+  var now=new Date(),age=moonAge(now),p=age/SYN,ph=phaseOf(age),i=PH.indexOf(ph),lit=Math.round((1-Math.cos(2*Math.PI*p))/2*100),toFull=((SYN/2-age)+SYN)%SYN;
+  $("#moon-svg").innerHTML=moonSVG(p,true);
+  $("#moon-name").textContent=EN[i];
+  $("#moon-meta").textContent=lit+"% lit · "+age.toFixed(1)+" days old · full moon in "+Math.round(toFull)+" days";
+  $("#moon-advice").innerHTML="<b>Tonight in the grimoire.</b> "+EA[i];
+  $("#moon-date").textContent=now.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+  var pool=SPELLS.filter(function(s){return M.sp[s.id]&&norm(s.moon).indexOf(norm(ph.k))>-1}),seed=now.getDate()+now.getMonth()*31,picks=[];
+  for(var j=0;j<pool.length&&picks.length<3;j++){var c=pool[(seed+j*7)%pool.length];if(picks.indexOf(c)<0)picks.push(c)}
+  $("#tonight").innerHTML=picks.map(function(s){return'<a href="'+M.sp[s.id][1]+'">'+esc(M.sp[s.id][0])+'<span>'+esc(M.ch[s.ch])+'</span></a>'}).join("");
+  var ns=nextSabbat(),e=M.sb[ns.sb.id];
+  if(e)$("#sabteaser").innerHTML='<div><p class="label">Next sabbat</p><h3>'+esc(ns.sb.n)+'</h3></div><p>'+esc(e[0])+(ns.days>0?" · in "+ns.days+" day"+(ns.days>1?"s":""):" · today")+'. '+esc(e[1])+'</p><a class="btn" href="'+e[2]+'">Prepare for '+esc(ns.sb.n)+'</a>';
+ },
  livre:initBook,
  sorts:function(){
   $("#spell-index").innerHTML=CHAPTERS.map(function(c){return'<div class="idx-ch" id="'+c.id+'">'+(chIm(c.id)?'<div class="idx-head">'+chImg(c.id,'idx-img')+'<div>':'<div>')+'<h2 class="t26"><i>'+c.r+'</i>'+esc(c.n)+'</h2><p class="subintro" style="margin:0 0 16px">'+esc(c.i)+'</p></div>'+(chIm(c.id)?'</div>':'')+'<div class="linkgrid">'+ORDER.filter(function(s){return s.ch===c.id}).map(function(s){return'<a class="lcard" href="'+spellUrl(s)+'"><b>'+esc(s.n)+'</b><span>'+esc(s.sub)+'</span><em>'+stars(s.lvl)+' · '+esc(s.moon)+' · '+esc(s.dur)+'</em></a>'}).join("")+'</div></div>'}).join("");
