@@ -32,6 +32,16 @@ vm.runInContext(dataSrc, ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "dossiers.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "lettres.js"), "utf8"), ctx);
 const { CHAPTERS, SPELLS, RIT, SAB, TOOLS, RECIPES, ERAS, FIGURES, GLOSS, DOSSIERS, INGREDIENTS, IMGMETA, IMGPLACE, LETTRES, ERAS: ERAS_, TAROT } = ctx;
+/* version anglaise : traductions dans src/en/*.js (mêmes identifiants que les sorts français) */
+const ENDIR = path.join(ROOT, "src", "en");
+vm.runInContext(fs.readdirSync(ENDIR).filter((f) => f.endsWith(".js")).sort().map((f) => fs.readFileSync(path.join(ENDIR, f), "utf8")).join("\n"), ctx);
+const { SPELLS_EN, CHAPTERS_EN } = ctx;
+const enOf = (s) => SPELLS_EN[s.id];
+const enSpellUrl = (s) => `/en/spells/${SPELLS_EN[s.id].slug}/`;
+// correspondances français <-> anglais (balises hreflang et drapeau)
+const ALT_FR_EN = { "/": "/en/", "/sorts/": "/en/spells/" };
+for (const s of SPELLS) if (SPELLS_EN[s.id]) ALT_FR_EN[`/sorts/${s.slug}/`] = enSpellUrl(s);
+const ALT_EN_FR = Object.fromEntries(Object.entries(ALT_FR_EN).map(([f, e]) => [e, f]));
 
 /* ---------- illustrations (images-src/ -> assets/img/*.webp) ---------- */
 const sharp = require("sharp");
@@ -162,11 +172,22 @@ const GOATCOUNTER = "grimoire-endam";
 const NEWSLETTER = "grimoiredeminuit"; // compte Buttondown (vide = formulaire masqué) // compte GoatCounter (vide = désactivé)
 const ANALYTICS = GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : "";
 
-function header(page) {
+const FLAG_EN = `<svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`;
+const FLAG_FR = `<svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg>`;
+const NAV_EN = [["/en/spells/", "All spells"], ["/en/spells/#protection-spells", "Protection"], ["/en/spells/#love-spells", "Love"], ["/en/spells/#money-and-luck-spells", "Prosperity"], ["/en/spells/#moon-magic", "Moon magic"], ["/en/spells/#divination", "Divination"], ["/en/spells/#samhain-rituals", "Samhain"]];
+function headerEN(page, alt) {
+  const fr = alt || "/";
+  return `<header class="topbar"><div class="topbar-in">
+<a class="brand" href="/en/" aria-label="Le Grimoire de Minuit, home">${MOONICON}<span>Le Grimoire de Minuit</span></a>
+<div class="tb-actions"><a class="icon-btn lang-btn" href="${fr}" hreflang="fr" lang="fr" title="Lire en français" aria-label="Lire cette page en français">${FLAG_FR.replace('class="fl-fr"', 'class="fl-on"')}</a><button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<nav class="nav" id="nav" aria-label="Sections">${NAV_EN.map(([h, t], i) => `<a${i === 0 ? ' class="hl"' : ""} href="${h}"${(page === "en-spells" && i === 0) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+</div></header>`;
+}
+function header(page, url) {
   const cur = SECTION[page] || page;
   return `<header class="topbar"><div class="topbar-in">
 <a class="brand" href="/" aria-label="Le Grimoire de Minuit, accueil">${MOONICON}<span>Le Grimoire de Minuit</span></a>
-<div class="tb-actions"><a class="icon-btn lang-btn" id="lang-btn" href="https://grimoire-endam--digital-com.translate.goog/?_x_tr_sl=fr&amp;_x_tr_tl=en&amp;_x_tr_hl=en" rel="nofollow noopener" hreflang="en" lang="en" title="Read in English (automatic translation)" aria-label="Read this page in English (automatic translation)"><svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg></a><button class="icon-btn" id="srch-btn" type="button" aria-label="Rechercher dans le grimoire" title="Rechercher (touche /)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<div class="tb-actions">${ALT_FR_EN[url] ? `<a class="icon-btn lang-btn" href="${ALT_FR_EN[url]}" hreflang="en" lang="en" title="Read in English" aria-label="Read this page in English">${FLAG_EN.replace('class="fl-en"', 'class="fl-on"')}</a>` : `<a class="icon-btn lang-btn" id="lang-btn" href="https://grimoire-endam--digital-com.translate.goog/?_x_tr_sl=fr&amp;_x_tr_tl=en&amp;_x_tr_hl=en" rel="nofollow noopener" hreflang="en" lang="en" title="Read in English (automatic translation)" aria-label="Read this page in English (automatic translation)"><svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg></a>`}<button class="icon-btn" id="srch-btn" type="button" aria-label="Rechercher dans le grimoire" title="Rechercher (touche /)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
 <nav class="nav" id="nav" aria-label="Sections">${NAV.map(([h, t, k, hl]) => `<a${hl ? ' class="hl"' : NAVSEC.has(k) ? ' class="sec"' : ""} href="${h}"${k === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
 </div></header>
 <div class="srch" id="srch" hidden role="dialog" aria-modal="true" aria-label="Recherche"><div class="srch-box"><div class="srch-top"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#d9a95b" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="#d9a95b" stroke-width="1.8" stroke-linecap="round"/></svg><input id="srch-in" type="search" placeholder="Sort, plante, sabbat, sorcière…" aria-label="Rechercher dans tout le grimoire" autocomplete="off"><button class="icon-btn" id="srch-close" type="button" aria-label="Fermer la recherche">✕</button></div><div id="srch-res" aria-live="polite"></div></div></div>`;
@@ -187,11 +208,20 @@ function footer() {
 <div><a class="brand" href="/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>Un grimoire en ligne de sorcellerie : histoire, sorts, rituels et traditions, rassemblés et réécrits en français. Contenu à visée culturelle. Un projet <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a> · <a href="https://endam-digital.com/soutenir/" style="color:var(--gold)">Soutenir</a>.</p></div>
 ${col("Pratiquer", [["/livres/", "Les livres (Amazon)"], ["/livre-des-ombres/", "Livre des Ombres"], ["/sorts/", "Tous les sorts"], ["/atelier/", "Atelier du sorcier"], ["/rituels/", "Rituels"], ["/sabbats/", "Roue de l’année"]])}
 ${col("Savoir", [["/outils/", "Outils"], ["/recettes/", "Recettes"], ["/divination/", "Divination & tarot"], ["/correspondances/", "Correspondances"], ["/ingredients/", "Plantes & pierres"]])}
-${col("Culture", [["/dossiers/toussaint/", "Toussaint et jour des morts"], ["/dossiers/", "Tous les dossiers"], ["/histoire/", "Histoire"], ["/figures/", "Figures"], ["/glossaire/", "Glossaire"], ["/a-propos/", "À propos & sources"], ["/lettre/", "La lettre du samedi"], ["/nouveautes/", "Nouveautés"], ["/contact/", "Une idée ? Écris-nous"], ["/mentions-legales/", "Mentions légales"]])}
+${col("Culture", [["/dossiers/toussaint/", "Toussaint et jour des morts"], ["/dossiers/", "Tous les dossiers"], ["/histoire/", "Histoire"], ["/figures/", "Figures"], ["/glossaire/", "Glossaire"], ["/a-propos/", "À propos & sources"], ["/lettre/", "La lettre du samedi"], ["/nouveautes/", "Nouveautés"], ["/en/", "English version"], ["/contact/", "Une idée ? Écris-nous"], ["/mentions-legales/", "Mentions légales"]])}
 </footer>`;
 }
-function crumbs(list) {
-  return `<nav class="crumbs" aria-label="Fil d’Ariane">${list.map(([h, t], i) => (i ? '<span aria-hidden="true">›</span>' : "") + (h ? `<a href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`)).join("")}</nav>`;
+function footerEN() {
+  const col = (t, l) => `<div><h2>${t}</h2><ul>${l.map(([h, x]) => `<li><a href="${h}"${h.startsWith("/en/") ? "" : ' hreflang="fr"'}>${x}</a></li>`).join("")}</ul></div>`;
+  return `<footer class="site-foot">
+<div><a class="brand" href="/en/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>An online grimoire of witchcraft: spells, rituals and traditions from European folk magic, with their history. Written in French, translated into English. For cultural purposes. A project by <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a>.</p></div>
+${col("Spells", [["/en/spells/", "All spells"], ...Object.values(CHAPTERS_EN).slice(0, 6).map((c) => [`/en/spells/#${c.slug}`, c.n])])}
+${col("More spells", Object.values(CHAPTERS_EN).slice(6).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
+${col("En français", [["/", "Le Grimoire de Minuit"], ["/livres/", "The books (Amazon, in French)"], ["/sabbats/", "Wheel of the Year (FR)"], ["/histoire/", "History of witchcraft (FR)"], ["/mentions-legales/", "Legal notice (FR)"]])}
+</footer>`;
+}
+function crumbs(list, label = "Fil d’Ariane") {
+  return `<nav class="crumbs" aria-label="${label}">${list.map(([h, t], i) => (i ? '<span aria-hidden="true">›</span>' : "") + (h ? `<a href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`)).join("")}</nav>`;
 }
 function crumbsLD(list) {
   return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([h, t], i) => ({ "@type": "ListItem", position: i + 1, name: t, item: SITE + (h || list.url) })) };
@@ -207,21 +237,23 @@ function fitTitle(t, max = 65) {
   if (t.endsWith(BRAND_SUFFIX)) t = t.slice(0, -BRAND_SUFFIX.length);
   return t.length <= max ? t : t.slice(0, t.lastIndexOf(" ", max - 1)).replace(/[\s,:;—–-]+$/, "") + "…";
 }
-function shell({ url, page, id = "", title: ogTitle, desc: ogDesc, body, ld = [], type = "website", ogimg = "/assets/og.png" }) {
+function shell({ url, page, id = "", title: ogTitle, desc: ogDesc, body, ld = [], type = "website", ogimg = "/assets/og.png", lang = "fr" }) {
   const full = SITE + url;
+  const frU = lang === "en" ? ALT_EN_FR[url] : url, enU = lang === "en" ? url : ALT_FR_EN[url];
+  const hreflang = frU && enU ? `\n<link rel="alternate" hreflang="fr" href="${SITE}${frU}">\n<link rel="alternate" hreflang="en" href="${SITE}${enU}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${frU}">` : "";
   const title = fitTitle(ogTitle), desc = clip(ogDesc, 160);
   return `<!doctype html>
-<html lang="fr">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${full}">
+<link rel="canonical" href="${full}">${hreflang}
 <meta name="theme-color" content="#15121d">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="Le Grimoire de Minuit">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="${lang === "en" ? "en_GB" : "fr_FR"}">
 <meta property="og:title" content="${esc(ogTitle)}">
 <meta property="og:description" content="${esc(clip(ogDesc, 300))}">
 <meta property="og:url" content="${full}">
@@ -237,10 +269,10 @@ function shell({ url, page, id = "", title: ogTitle, desc: ogDesc, body, ld = []
 ${ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body data-page="${page}"${id ? ` data-id="${id}"` : ""}>
-${header(page)}
+${lang === "en" ? headerEN(page, ALT_EN_FR[url]) : header(page, url)}
 <main class="wrap" id="haut">
 ${body}
-${footer()}
+${lang === "en" ? footerEN() : footer()}
 </main>
 <div class="toast" id="toast" hidden></div>
 ${ANALYTICS}
@@ -265,7 +297,7 @@ const WARN = `<div class="warn" role="note"><span class="ico" aria-hidden="true"
 <li>Un rituel accompagne une démarche. Il ne remplace ni un médecin, ni un avocat, ni la police en cas de danger.</li></ul></div></div>`;
 const CHAPWORD = { samhain: "rituel de Samhain et d’Halloween", protection: "sort de protection", purification: "sort de purification", liaison: "sort de liaison", amour: "sort d’amour", prosperite: "sort de prospérité", bienetre: "sort de bien-être", reves: "sort pour les rêves", divination: "divination", glamour: "sort de glamour", elements: "sort des éléments", lune: "magie lunaire", sceaux: "magie des sceaux" };
 const clip = (s, n = 158) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n - 1)) + "…");
-const howto = (name, desc, supplies, steps, url) => ({ "@context": "https://schema.org", "@type": "HowTo", name, description: desc, inLanguage: "fr", url: SITE + url, supply: supplies.map((x) => ({ "@type": "HowToSupply", name: x })), step: steps.map((t, i) => ({ "@type": "HowToStep", position: i + 1, text: t })) });
+const howto = (name, desc, supplies, steps, url, lang = "fr") => ({ "@context": "https://schema.org", "@type": "HowTo", name, description: desc, inLanguage: lang, url: SITE + url, supply: supplies.map((x) => ({ "@type": "HowToSupply", name: x })), step: steps.map((t, i) => ({ "@type": "HowToStep", position: i + 1, text: t })) });
 
 /* ---------- pages ---------- */
 const pages = [];
@@ -273,6 +305,7 @@ const add = (p) => pages.push(p);
 
 // Fil des nouveautés : ajoute une ligne en haut à chaque mise à jour du site (la plus récente en premier).
 const NEWS = [
+  ["2026-12-12", "/en/", "Le Grimoire de Minuit en anglais", "Les 57 sorts traduits en anglais, avec leur propre page : le grimoire s’ouvre aux lecteurs anglophones."],
   ["2026-11-25", "/livres/", "Le Livre des Ombres et le Calendrier lunaire 2027 en vrais livres", "L’édition illustrée du grimoire (194 pages) et le calendrier des lunes et des sabbats de 2027, sur Amazon."],
   ["2026-10-28", "/dossiers/salem/#serie", "La série « Salem » : vrai ou faux ?", "Mary Sibley, John Alden, les Mather, Tituba : ce que la série invente et ce qui est vrai."],
   ["2026-10-05", "/dossiers/et-les-sorciers/", "Dossier : Et les sorciers ?", "Pourquoi la sorcellerie a un visage de femme, et les milliers d’hommes oubliés des procès."],
@@ -376,6 +409,61 @@ ${ASK(url, "ce sort")}
 ${(INGBYSPELL[s.id] || []).length ? `<div class="related"><h2 class="t26" style="font-size:26px;margin-bottom:14px">Les ingrédients de ce sort</h2><div class="ingchips">${INGBYSPELL[s.id].map((i) => `<a href="/ingredients/${i.slug}/">${esc(i.n)}</a>`).join("")}</div></div>` : ""}
 ${AD_LIVRE()}
 <div class="cta-line"><a class="btn" href="/livre-des-ombres/#sort-${s.id}">Ouvrir dans le Livre des Ombres</a><a class="btn ghost" href="/atelier/">Composer mon propre sort</a></div>${NL()}</section>` });
+}
+
+/* ---------- English version: /en/, /en/spells/, /en/spells/<slug>/ ---------- */
+const LVL_EN = ["", "Beginner", "Intermediate", "Advanced"];
+const starsH = (n) => "✦".repeat(n) + "✧".repeat(3 - n);
+const chImgH = (id, cls) => { const im = IMG[(IMGPLACE.ch || {})[id]]; return im ? `<img class="${cls}" src="${im.src2}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async" alt="" title="${esc(im.cap)}">` : ""; };
+const crumbsEN = (l) => crumbs(l, "Breadcrumb");
+const lcardEN = (x) => { const e = enOf(x); return `<a class="lcard" href="${enSpellUrl(x)}"><b>${esc(e.n)}</b><span>${esc(e.sub)}</span><em>${starsH(x.lvl)} · ${esc(e.moon)} · ${esc(e.dur)}</em></a>`; };
+function spreadEN(s) {
+  const e = enOf(s), c = CH[s.ch], ce = CHAPTERS_EN[s.ch], pl = (ORDER.indexOf(s) + 1) * 2 + 1;
+  const L = `<div class="page left"><div class="rh"><span>Book of Shadows</span><span>Chapter ${c.r} · ${esc(ce.n)}</span></div>`
+   + `<div class="chap-intro">${chImgH(s.ch, "ci-img")}<b>Chapter ${c.r} — ${esc(ce.n)}</b>${esc(ce.i)}</div>`
+   + `<h1>${esc(e.n)}</h1><p class="sub">${esc(e.sub)}</p>` + (e.m ? `<p class="marg">${esc(e.m)}</p>` : "")
+   + `<div class="meta4"><div><span>Moon</span><b>${esc(e.moon)}</b></div><div><span>Day</span><b>${esc(e.day)}</b></div><div><span>Duration</span><b>${esc(e.dur)}</b></div><div><span>Level</span><b><i class="lvl" aria-hidden="true">${starsH(s.lvl)}</i> ${LVL_EN[s.lvl]}</b></div></div>`
+   + `<h2 class="h5">You will need</h2><ul class="ing">${e.ing.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+   + `<h2 class="h5">History &amp; tradition</h2><p class="note">${esc(e.note)}</p><span class="folio">${pl}</span></div>`;
+  const R = `<div class="page right"><div class="rh"><span>${esc(e.n)}</span><span>${starsH(s.lvl)}</span></div>`
+   + `<h2 class="h5" style="margin-top:0">The ritual</h2><ol class="rite">${e.steps.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ol>`
+   + `<h2 class="h5">Incantation</h2><p class="incant">${esc(e.inc)}</p>`
+   + (e.var && e.var.length ? `<h2 class="h5">Variations</h2><ul class="var">${e.var.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
+   + `<h2 class="h5">After the spell</h2><p class="after">${esc(e.after)}</p>`
+   + (e.warn ? `<p class="warnink"><b>Caution.</b> ${esc(e.warn)}</p>` : "")
+   + `<div class="page-actions"><button class="inkbtn" type="button" data-print>Print for my Book of Shadows</button><a class="inkbtn" href="/sorts/${s.slug}/" hreflang="fr">Version française</a></div><span class="folio">${pl + 1}</span></div>`;
+  return L + R;
+}
+const RULES_EN = `<div class="rules" aria-label="The rules of the grimoire">
+<div><b>Harm none</b><p>“An it harm none, do what ye will.” The Wiccan Rede, popularised by Doreen Valiente in 1964.</p></div>
+<div><b>The threefold return</b><p>According to tradition, whatever you send out comes back to you three times. Cast with care.</p></div>
+<div><b>Free will</b><p>You never force another person's will. You work on yourself or on a situation, never on someone else's heart.</p></div>
+<div><b>Watch the flame</b><p>A candle is never left alone. Toxic plants are not touched. Magic does not replace a doctor.</p></div></div>`;
+const EN_FEAT = ["bouteille", "eaudelune", "sigil", "coupure", "selnoir", "armoise", "abondance", "esbatlune"];
+add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit — witchcraft spells, rituals and folklore", desc: `A witch's grimoire in English: ${SPELLS.length} spells from European folk magic and modern witchcraft, each with ingredients, a step-by-step ritual, an incantation and its true history.`,
+  ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "Le Grimoire de Minuit", url: SITE + "/en/", inLanguage: "en", description: "Online witchcraft grimoire: spells, rituals and the history of witchcraft." }],
+  body: `<section class="chap first" style="border-bottom:0">${head("The Grimoire", "A Book of Shadows, open to all", `${SPELLS.length} spells from European folk magic, Wicca and modern witchcraft, gathered in ${CHAPTERS.length} chapters. Each one tells you when to cast it, what you need, every step of the ritual, the words to say, and where the spell really comes from.`)}
+<div class="body-col">${RULES_EN}
+<h2 class="sub t30" style="margin-top:48px">Start here</h2><div class="linkgrid">${EN_FEAT.map((id) => lcardEN(SPELLS.find((x) => x.id === id))).join("")}</div>
+<h2 class="sub t30" style="margin-top:48px">The chapters</h2><div class="linkgrid">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length; return `<a class="lcard" href="/en/spells/#${ce.slug}"><b>${c.r}. ${esc(ce.n)}</b><span>${esc(ce.i.split(". ")[0])}.</span><em>${n} spells</em></a>`; }).join("")}</div>
+<aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit is written in French. The spells are now translated into English by hand, and more sections will follow. Until then, the flag at the top of every French page opens an automatic English translation. <a href="/" hreflang="fr">Visit the French site</a>.</aside>
+<div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a></div></div></section>` });
+add({ url: "/en/spells/", page: "en-spells", lang: "en", title: `All witchcraft spells (${SPELLS.length}) by chapter | Le Grimoire de Minuit`, desc: `Index of the ${SPELLS.length} spells in the Book of Shadows: protection, cleansing, binding, love, money and luck, healing, dreams, divination, glamour, elements, moon magic, sigils and Samhain.`,
+  ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/spells/", "Spells"]], { url: "/en/spells/" }))],
+  body: `${crumbsEN([["/en/", "Home"], [null, "Spells"]])}<section class="chap first" style="border-bottom:0">${head("The Spells", "Every spell in the grimoire", "Choose a chapter, then a spell. Each page gives the best moment to cast it, the ingredients, the ritual step by step, the incantation and the history of the spell.")}
+${RULES_EN}<div class="idx">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], im = chImgH(c.id, "idx-img"); return `<div class="idx-ch" id="${ce.slug}">${im ? `<div class="idx-head">${im}<div>` : "<div>"}<h2 class="t26"><i>${c.r}</i>${esc(ce.n)}</h2><p class="subintro" style="margin:0 0 16px">${esc(ce.i)}</p></div>${im ? "</div>" : ""}<div class="linkgrid">${ORDER.filter((x) => x.ch === c.id).map(lcardEN).join("")}</div></div>`; }).join("")}</div></section>` });
+for (const s of ORDER) {
+  const e = enOf(s); if (!e) continue;
+  const ce = CHAPTERS_EN[s.ch], url = enSpellUrl(s), k = ORDER.indexOf(s), pv = ORDER[k - 1], nx = ORDER[k + 1];
+  const desc = clip(`${e.sub}. ${e.n}: ingredients, step-by-step ritual, incantation, variations and history. ${e.moon} moon, ${e.day}.`);
+  const cr = [["/en/", "Home"], ["/en/spells/", "Spells"], [`/en/spells/#${ce.slug}`, ce.n], [null, e.n]];
+  add({ url, page: "en-spell", lang: "en", type: "article", title: `${e.n} — ${ce.n.toLowerCase().includes("spell") ? ce.n : ce.n + " spell"} | Le Grimoire de Minuit`, desc,
+    ld: [howto(e.n, e.sub, e.ing, e.steps, url, "en"), crumbsLD(Object.assign(cr.slice(0, 3).concat([[url, e.n]]), { url }))],
+    body: `${crumbsEN(cr)}<section class="chap first" style="border-bottom:0">
+<div class="book-stage solo"><div class="book"><div class="ribbon" aria-hidden="true"></div><div class="spread" id="spread">${spreadEN(s)}</div></div></div>
+<div class="prevnext">${pv ? `<a href="${enSpellUrl(pv)}"><span>← Previous spell</span><b>${esc(enOf(pv).n)}</b></a>` : "<span></span>"}${nx ? `<a class="nx" href="${enSpellUrl(nx)}"><span>Next spell →</span><b>${esc(enOf(nx).n)}</b></a>` : ""}</div>
+<div class="related"><h2 class="t26" style="font-size:26px;margin-bottom:16px">More from “${esc(ce.n)}”</h2><div class="linkgrid">${ORDER.filter((x) => x.ch === s.ch && x !== s).map(lcardEN).join("")}</div></div>
+<div class="cta-line"><a class="btn" href="/en/spells/">All spells</a><a class="btn ghost" href="/sorts/${s.slug}/" hreflang="fr">Lire en français</a></div></section>` });
 }
 
 add({ url: "/atelier/", page: "atelier", title: "Générateur de sorts et forge à sigils | Le Grimoire de Minuit", desc: "Compose ton propre sort selon les correspondances traditionnelles (lune, jour, couleur, herbes, pierres) et crée ton sigil avec la méthode d’Austin Osman Spare.",
