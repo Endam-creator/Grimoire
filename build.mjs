@@ -188,15 +188,24 @@ const ANALYTICS = GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER
 
 const FLAG_EN = `<svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`;
 const FLAG_FR = `<svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg>`;
-const NAV_EN = [["/en/spells/", "Spells", "en-spells"], ["/en/rituals/", "Rituals", "en-rituals"], ["/en/sabbats/", "Sabbats", "en-sabbats"], ["/en/dossiers/", "Features", "en-dossiers"], ["/en/history/", "History", "en-history"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"], ["/en/figures/", "Figures", "en-figures"]];
+const NAV_EN = [
+  ["/en/spells/", "Spells", "en-spells", true], ["/en/rituals/", "Rituals", "en-rituals"], ["/en/sabbats/", "Sabbats", "en-sabbats"], ["/en/tools/", "Tools", "en-tools"], ["/en/recipes/", "Recipes", "en-recipes"],
+  ["/en/divination/", "Divination", "en-divination"], ["/en/correspondences/", "Correspondences", "en-correspondences"], ["/en/dossiers/", "Features", "en-dossiers"], ["/en/history/", "History", "en-history"],
+  ["/en/figures/", "Figures", "en-figures"], ["/en/glossary/", "Glossary", "en-glossary"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"],
+];
+// secondary sections: in the drop-down menu on desktop, as in French
+const NAVSEC_EN = new Set(["en-tools", "en-recipes", "en-correspondences", "en-figures", "en-glossary"]);
+const SRCH_BTN_EN = `<button class="icon-btn" id="srch-btn" type="button" aria-label="Search the grimoire" title="Search (press /)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
+const SRCH_EN = `<div class="srch" id="srch" hidden role="dialog" aria-modal="true" aria-label="Search"><div class="srch-box"><div class="srch-top"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#d9a95b" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="#d9a95b" stroke-width="1.8" stroke-linecap="round"/></svg><input id="srch-in" type="search" placeholder="Spell, plant, sabbat, witch…" aria-label="Search the whole grimoire" autocomplete="off"><button class="icon-btn" id="srch-close" type="button" aria-label="Close search">✕</button></div><div id="srch-res" aria-live="polite"></div></div></div>`;
 const ENSEC = { "en-spell": "en-spells", "en-ritual": "en-rituals", "en-sabbat": "en-sabbats", "en-dossier": "en-dossiers", "en-ingredient": "en-ingredients" };
 function headerEN(page, alt) {
   const fr = alt || "/";
   return `<header class="topbar"><div class="topbar-in">
 <a class="brand" href="/en/" aria-label="Le Grimoire de Minuit, home">${MOONICON}<span>Le Grimoire de Minuit</span></a>
-<div class="tb-actions"><a class="icon-btn lang-btn" href="${fr}" hreflang="fr" lang="fr" title="Lire en français" aria-label="Lire cette page en français">${FLAG_FR.replace('class="fl-fr"', 'class="fl-on"')}</a><button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-<nav class="nav" id="nav" aria-label="Sections">${NAV_EN.map(([h, t, k], i) => `<a${i === 0 ? ' class="hl"' : ""} href="${h}"${k && (page === k || ENSEC[page] === k) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
-</div></header>`;
+<div class="tb-actions"><a class="icon-btn lang-btn" href="${fr}" hreflang="fr" lang="fr" title="Lire en français" aria-label="Lire cette page en français">${FLAG_FR.replace('class="fl-fr"', 'class="fl-on"')}</a>${SRCH_BTN_EN}<button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<nav class="nav" id="nav" aria-label="Sections">${NAV_EN.map(([h, t, k, hl]) => `<a${hl ? ' class="hl"' : NAVSEC_EN.has(k) ? ' class="sec"' : ""} href="${h}"${k && (page === k || ENSEC[page] === k) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+</div></header>
+${SRCH_EN}`;
 }
 function header(page, url) {
   const cur = SECTION[page] || page;
@@ -962,6 +971,20 @@ for (const c of TAROT) sx("/divination/", "Tarot", c[1], c[2]);
 for (const l of LETTRES) sx(`/lettre/#${l.slug}`, "Lettre du samedi", l.sujet, l.corps[0]);
 for (const p of pages) if (!p.noindex && !p.id && p.url !== "/" && !SX.some((e) => e.u === p.url)) sx(p.url, "Page", p.title.split(" | ")[0], p.desc);
 write(path.join(RAW, "assets/search.json"), JSON.stringify(SX));
+/* English search index */
+const SXE = [], sxe = (u, k, t, d, extra = "") => SXE.push({ u, k, t, d: clip(String(d), 110), x: nrm([t, d, extra].join(" ")).replace(/\s+/g, " ") });
+for (const s of SPELLS) { const e = enOf(s); if (e) sxe(enSpellUrl(s), "Spell · " + CHAPTERS_EN[s.ch].n, e.n, e.sub, (e.ing || []).join(" ") + " " + (e.moon || "")); }
+for (const p of pages) if (p.lang === "en" && !p.noindex && p.url !== "/en/" && !SXE.some((e) => e.u === p.url)) {
+  const k = /\/en\/rituals\/./.test(p.url) ? "Ritual" : /\/en\/sabbats\/./.test(p.url) ? "Sabbat" : /\/en\/dossiers\/./.test(p.url) ? "Feature" : /\/en\/plants-and-stones\/./.test(p.url) ? "Plant or stone" : "Page";
+  sxe(p.url, k, p.title.split(" | ")[0].split(" — ")[0], p.desc);
+}
+for (const g of GLOSS_EN) sxe("/en/glossary/", "Glossary", g[0], g[1]);
+for (const f of FIGURES_EN) sxe("/en/figures/", "Figure", f.n, f.t, f.o);
+for (const e of ERAS_EN) for (const it of e.items) sxe("/en/history/", "History · " + e.n, it[1], it[2], it[0]);
+for (const x of RECIPES_EN) sxe("/en/recipes/", "Recipe", x.n, x.m || x.c, x.ing);
+for (const x of TOOLS_EN) sxe("/en/tools/", "Tool", x.n, x.t);
+for (const c of TAROT_EN) sxe("/en/divination/", "Tarot", c[1], c[2]);
+write(path.join(RAW, "assets/search-en.json"), JSON.stringify(SXE));
 write(path.join(RAW, "assets/style.css"), styleSrc);
 const esb = require("esbuild");
 for (const f of ["assets/app.js", "assets/data.js", "assets/ui.js", "assets/style.css"]) { const p = path.join(RAW, f); const r = await esb.transform(fs.readFileSync(p, "utf8"), { loader: f.endsWith(".css") ? "css" : "js", minify: true, charset: "utf8" }); fs.writeFileSync(p, r.code); }
