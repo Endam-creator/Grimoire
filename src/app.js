@@ -28,6 +28,9 @@ function moonPath(p,r,cx,cy){var k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*r,top=cx
   if(p<0.5)return"M"+top+" A"+r+","+r+" 0 0 1 "+bot+" A"+rx+","+r+" 0 0 "+(k>0?0:1)+" "+top+"Z";
   return"M"+top+" A"+r+","+r+" 0 0 0 "+bot+" A"+rx+","+r+" 0 0 "+(k>0?1:0)+" "+top+"Z"}
 var mgid=0;
+/* hémisphère sud : déduit du fuseau horaire du visiteur ; la lune y apparaît tournée de 180° */
+var SOUTH=(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";return /^(Australia|Antarctica)\/|^America\/(Argentina|Buenos_Aires|Santiago|Punta_Arenas|Montevideo|Asuncion|Sao_Paulo|La_Paz|Lima)|^Africa\/(Johannesburg|Maputo|Harare|Windhoek|Gaborone|Lusaka|Maseru|Mbabane|Lubumbashi)|^Indian\/(Antananarivo|Mauritius|Reunion|Mayotte)|^Pacific\/(Auckland|Chatham|Fiji|Noumea|Tongatapu|Tahiti|Efate|Apia|Rarotonga)/.test(z)}catch(e){return false}})();
+function southFlip(){var v=$("#moon-svg");if(SOUTH&&v){v.style.transform="rotate(180deg)"}}
 function moonSVG(p,tex){var id="mg"+(mgid++),s='<defs><radialGradient id="'+id+'" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#f4ecd8"/><stop offset="1" stop-color="#cdbf9f"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="#221d2e" stroke="#3a3249"/>';
   var lit=(1-Math.cos(2*Math.PI*p))/2;
   if(lit>0.995)s+='<circle cx="50" cy="50" r="50" fill="url(#'+id+')"/>';else if(lit>0.005)s+='<path d="'+moonPath(p,50,50,50)+'" fill="url(#'+id+')"/>';
@@ -52,7 +55,7 @@ function renderMoon(){
   var now=new Date(),age=moonAge(now),p=age/SYN,ph=phaseOf(age),lit=Math.round((1-Math.cos(2*Math.PI*p))/2*100),toFull=((SYN/2-age)+SYN)%SYN;
   $("#moon-svg").innerHTML=moonSVG(p,true);
   $("#moon-name").textContent=ph.n;
-  $("#moon-meta").textContent=lit+" % éclairée · âge "+age.toFixed(1)+" j · pleine lune dans "+Math.round(toFull)+" j";
+  $("#moon-meta").textContent=lit+" % éclairée · âge "+age.toFixed(1)+" j · pleine lune dans "+Math.round(toFull)+" j"+(SOUTH?" · vue de l’hémisphère sud":"");southFlip();
   $("#moon-advice").innerHTML="<b>Ce soir dans le grimoire.</b> "+ph.a;
   $("#moon-date").textContent=now.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
   var pool=SPELLS.filter(function(s){return norm(s.moon).indexOf(norm(ph.k))>-1}),seed=now.getDate()+now.getMonth()*31,picks=[];
@@ -211,7 +214,7 @@ var R={
   var now=new Date(),age=moonAge(now),p=age/SYN,ph=phaseOf(age),i=PH.indexOf(ph),lit=Math.round((1-Math.cos(2*Math.PI*p))/2*100),toFull=((SYN/2-age)+SYN)%SYN;
   $("#moon-svg").innerHTML=moonSVG(p,true);
   $("#moon-name").textContent=EN[i];
-  $("#moon-meta").textContent=lit+"% lit · "+age.toFixed(1)+" days old · full moon in "+Math.round(toFull)+" days";
+  $("#moon-meta").textContent=lit+"% lit · "+age.toFixed(1)+" days old · full moon in "+Math.round(toFull)+" days"+(SOUTH?" · Southern Hemisphere view":"");southFlip();
   $("#moon-advice").innerHTML="<b>Tonight in the grimoire.</b> "+EA[i];
   $("#moon-date").textContent=now.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
   var pool=SPELLS.filter(function(s){return M.sp[s.id]&&norm(s.moon).indexOf(norm(ph.k))>-1}),seed=now.getDate()+now.getMonth()*31,picks=[];
