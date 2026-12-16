@@ -51,6 +51,7 @@ if (TAROT_EN) ALT_FR_EN["/divination/"] = "/en/divination/";
 if (TOOLS_EN) ALT_FR_EN["/outils/"] = "/en/tools/";
 if (RECIPES_EN) ALT_FR_EN["/recettes/"] = "/en/recipes/";
 if (FIGURES_EN) ALT_FR_EN["/figures/"] = "/en/figures/";
+ALT_FR_EN["/livres/"] = "/en/books/";
 if (GLOSS_EN) ALT_FR_EN["/glossaire/"] = "/en/glossary/";
 if (ING_EN) { ALT_FR_EN["/ingredients/"] = "/en/plants-and-stones/"; for (const i of INGREDIENTS) if (ING_EN[i.slug]) ALT_FR_EN[`/ingredients/${i.slug}/`] = `/en/plants-and-stones/${ING_EN[i.slug].slug}/`; }
 if (RIT_EN) { ALT_FR_EN["/rituels/"] = "/en/rituals/"; for (const r of RIT) if (RIT_EN[r.id]) ALT_FR_EN[`/rituels/${r.slug}/`] = `/en/rituals/${RIT_EN[r.id].slug}/`; }
@@ -119,6 +120,18 @@ function bookAd(key, kicker, title, text) {
   return `<aside class="bk-ad" aria-label="${esc(b.n)} : le livre"><a class="bk-ad-cv" href="/livres/#${b.slug}">${bkCover(b)}</a><div><p class="label">${kicker}</p><h2>${title}</h2><p>${text}</p><div class="bk-btns">${bkBtns(b, true)}<a class="bk-more" href="/livres/#${b.slug}">Feuilleter un extrait →</a></div></div></aside>`;
 }
 const AD_LIVRE = (lead) => bookAd("livre", "Le grimoire en vrai livre", lead || "Ce sort, et les 56 autres, dans un vrai Livre des Ombres", "Une édition illustrée de 194 pages en couleur : chaque sort sur une double page avec des lignes pour tes notes, les tables de correspondances, les huit sabbats, et des pages pour écrire tes propres sorts.");
+/* English editions (Amazon.com, same ASIN on Amazon.co.uk) */
+const AMZC = (asin) => `https://www.amazon.com/dp/${asin}`, AMZUK = (asin) => `https://www.amazon.co.uk/dp/${asin}`;
+const BOOKS_EN = {
+  bos: { slug: "book-of-shadows", n: "Book of Shadows", sub: "An illustrated grimoire of 57 spells, rituals and correspondences, with pages to write your own", cover: "book-of-shadows", pages: 194,
+    buy: [["Paperback", "$24.99", AMZC("B0HWCXXNBZ"), "amazon-en-book-paperback"], ["Kindle ebook", "$7.99", AMZC("B0HW2DGT8Y"), "amazon-en-book-kindle"]],
+    uk: [["Paperback", AMZUK("B0HWCXXNBZ")], ["Kindle", AMZUK("B0HW2DGT8Y")]],
+    spreads: [["book-chapter", "A chapter opening: an old engraving and its spells"], ["book-spell", "One spell on a two-page spread: timing, ingredients, ritual, incantation, history and notes"]] },
+};
+const bkCoverEN = (b, cls = "bk-cv", lazy = true) => bkCover(b, cls, lazy).replace(/alt="[^"]*"/, `alt="Cover of the book ${esc(b.n)}"`);
+const bkBtnsEN = (b, small = false) => b.buy.map(([f, pr, u, ev], i) => `<a class="btn${i ? " ghost" : ""}${small ? " small" : ""}" href="${u}" target="_blank" rel="noopener" data-goatcounter-click="${ev}" data-goatcounter-title="${esc(b.n + " · " + f)}">${f} · ${pr}</a>`).join("");
+const bkUK = (b) => `<p class="bk-spec">In the UK: ${b.uk.map(([f, u]) => `<a href="${u}" target="_blank" rel="noopener" style="color:var(--gold)">${f} on Amazon.co.uk</a>`).join(" · ")}</p>`;
+const AD_BOS_EN = (lead) => { const b = BOOKS_EN.bos; return `<aside class="bk-ad" aria-label="${esc(b.n)}: the book"><a class="bk-ad-cv" href="/en/books/#${b.slug}">${bkCoverEN(b)}</a><div><p class="label">The grimoire as a real book</p><h2>${lead || "This spell, and 56 more, in a real Book of Shadows"}</h2><p>An illustrated edition of 194 pages in full colour: every spell on a two-page spread with lines for your notes, the tables of correspondences, the eight sabbats, and pages to write your own spells.</p><div class="bk-btns">${bkBtnsEN(b, true)}<a class="bk-more" href="/en/books/#${b.slug}">Look inside →</a></div></div></aside>`; };
 const AD_CAL = () => bookAd("cal", "Pour suivre la lune en 2027", "Le Calendrier lunaire 2027", "Les douze lunes et leurs phases à l’heure de Paris, les huit sabbats, un geste et un sort par mois, et de la place pour noter tes intentions. Illustré de gravures anciennes.");
 const IMGPUB = Object.fromEntries(Object.entries(IMG).map(([k, v]) => [k, { src: v.src, src2: v.src2, w: v.w, h: v.h, cap: v.cap, page: v.page }]));
 
@@ -191,7 +204,7 @@ const FLAG_FR = `<svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" ari
 const NAV_EN = [
   ["/en/spells/", "Spells", "en-spells", true], ["/en/rituals/", "Rituals", "en-rituals"], ["/en/sabbats/", "Sabbats", "en-sabbats"], ["/en/tools/", "Tools", "en-tools"], ["/en/recipes/", "Recipes", "en-recipes"],
   ["/en/divination/", "Divination", "en-divination"], ["/en/correspondences/", "Correspondences", "en-correspondences"], ["/en/dossiers/", "Features", "en-dossiers"], ["/en/history/", "History", "en-history"],
-  ["/en/figures/", "Figures", "en-figures"], ["/en/glossary/", "Glossary", "en-glossary"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"],
+  ["/en/figures/", "Figures", "en-figures"], ["/en/glossary/", "Glossary", "en-glossary"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"], ["/en/books/", "Books", "en-books"],
 ];
 // secondary sections: in the drop-down menu on desktop, as in French
 const NAVSEC_EN = new Set(["en-tools", "en-recipes", "en-correspondences", "en-figures", "en-glossary"]);
@@ -236,13 +249,14 @@ ${col("Culture", [["/dossiers/toussaint/", "Toussaint et jour des morts"], ["/do
 </footer>`;
 }
 function footerEN() {
-  const col = (t, l) => `<div><h2>${t}</h2><ul>${l.map(([h, x]) => `<li><a href="${h}"${h.startsWith("/en/") ? "" : ' hreflang="fr"'}>${x}</a></li>`).join("")}</ul></div>`;
+  const col = (t, l) => `<div><h2>${t}</h2><ul>${l.map(([h, x]) => `<li><a href="${h}"${h.startsWith("/en/") || h.startsWith("http") ? "" : ' hreflang="fr"'}>${x}</a></li>`).join("")}</ul></div>`;
   return `<footer class="site-foot">
 <div><a class="brand" href="/en/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>An online grimoire of witchcraft: spells, rituals and traditions from European folk magic, with their history. Written in French, translated into English. For cultural purposes. A project by <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a>.</p></div>
 ${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ["/en/dossiers/", "Features"], ...DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).slice(0, 3).map((d) => [`/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`, DOSSIERS_EN[d.slug].n])])}
 ${col("Spells by chapter", Object.values(CHAPTERS_EN).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
 ${col("Knowledge", [["/en/history/", "History of witchcraft"], ["/en/figures/", "Famous witches"], ["/en/plants-and-stones/", "Plants & stones"], ["/en/correspondences/", "Correspondences"], ["/en/divination/", "Divination & tarot"], ["/en/tools/", "The witch's tools"], ["/en/recipes/", "Recipes"], ["/en/glossary/", "Glossary"]])}
-${col("En français", [["/", "Le Grimoire de Minuit"], ["/livres/", "The books (Amazon, in French)"], ["/mentions-legales/", "Legal notice (FR)"]])}
+${col("The book", [["/en/books/", "Book of Shadows (Amazon)"], [AMZC("B0HWCXXNBZ"), "Paperback · $24.99"], [AMZC("B0HW2DGT8Y"), "Kindle ebook · $7.99"]])}
+${col("En français", [["/", "Le Grimoire de Minuit"], ["/livres/", "The books (in French)"], ["/mentions-legales/", "Legal notice (FR)"]])}
 </footer>`;
 }
 function crumbs(list, label = "Fil d’Ariane") {
@@ -489,7 +503,7 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 </section>
 <script>window.ENHOME=${ENHOME()}</script>
 <section class="chap"><div class="chap-head"><p class="chap-num">The Book</p><div><h2>Thirteen chapters of spells</h2><p>Every spell has its own page: the right moment, the ingredients, the ritual step by step, the incantation, the variations and its history.</p></div></div>
-<div class="body-col"><div class="chapcards">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length, im = chImgH(c.id, "chthumb"); return `<a class="chapcard${im ? " hasimg" : ""}" href="/en/spells/#${ce.slug}">${im}<i style="background:${c.c}">${c.r}</i><span><b>${esc(ce.n)}</b><span>${n} spells</span></span></a>`; }).join("")}</div><div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a></div></div></section>
+<div class="body-col"><div class="chapcards">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length, im = chImgH(c.id, "chthumb"); return `<a class="chapcard${im ? " hasimg" : ""}" href="/en/spells/#${ce.slug}">${im}<i style="background:${c.c}">${c.r}</i><span><b>${esc(ce.n)}</b><span>${n} spells</span></span></a>`; }).join("")}</div><div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a></div>${AD_BOS_EN("The whole grimoire, in a real Book of Shadows")}</div></section>
 <section class="chap"><div class="body-col" style="margin-left:0"><div class="sabteaser" id="sabteaser"></div></div></section>
 <section class="chap"><div class="chap-head"><p class="chap-num">The Rules</p><div><h2>Before you begin</h2><p>Four principles run through the whole grimoire.</p></div></div>
 <div class="body-col">${RULES_EN}</div></section>
@@ -508,10 +522,24 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 <a href="/en/figures/"><b>The figures</b><span>From Circe to Doreen Valiente</span></a>
 </div>
 <aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit was first written in French, and every page has been translated into English by hand. <a href="/" hreflang="fr">Visit the French site</a>.</aside></div></section>` });
+{ const b = BOOKS_EN.bos;
+add({ url: "/en/books/", page: "en-books", lang: "en", title: "Book of Shadows: the illustrated grimoire as a real book | Le Grimoire de Minuit", desc: "The Book of Shadows of Le Grimoire de Minuit: 57 spells, rituals and correspondences in an illustrated edition of 194 colour pages. Paperback and Kindle ebook on Amazon.",
+  ld: [{ "@context": "https://schema.org", "@type": "Book", name: b.n, alternativeHeadline: b.sub, author: { "@type": "Person", name: BOOKAUTHOR }, inLanguage: "en", numberOfPages: b.pages, image: `${SITE}/assets/livres/${b.cover}.webp`, url: `${SITE}/en/books/#${b.slug}`,
+    offers: b.buy.map(([f, pr, u]) => ({ "@type": "Offer", name: f, price: pr.replace(/[^0-9.]/g, ""), priceCurrency: "USD", availability: "https://schema.org/InStock", url: u })) }],
+  body: `${crumbsEN([["/en/", "Home"], [null, "Books"]])}<section class="chap first" style="border-bottom:0">${head("The Books", "The grimoire as a real book", "To keep the grimoire on a shelf, write in it with a pencil and carry it to the altar. An illustrated book, printed in colour and available on Amazon.")}
+<div class="body-col">
+<article class="bk" id="${b.slug}"><div class="bk-art">${bkCoverEN(b, "bk-cv", false)}</div><div class="bk-txt"><p class="label">Illustrated edition · ${b.pages} colour pages</p><h2>${b.n}</h2><p class="bk-sub">${esc(b.sub)}</p>
+<p>A real Book of Shadows, illustrated, to keep, to fill and to hand down. The 57 spells of the grimoire, drawn from European folk magic, Wicca and modern witchcraft, arranged in 13 chapters. Each spell fills a two-page spread: the best moment to cast it, the ingredients, the ritual step by step, the incantation, variations, its history, and lines for your notes.</p>
+<ul class="bk-list"><li>The tables of correspondences: days, colours, plants, stones, the flame, shapes and the 22 major arcana of the tarot</li><li>The eight sabbats of the Wheel of the Year</li><li>10 pages to write your own spells and a 12-month moon journal</li><li>Old engravings and paintings: Dürer, Schongauer, Fuseli, Waterhouse, Goya…</li></ul>
+<p class="bk-spec">Large-format paperback, 8.5 × 11 in · Kindle ebook · by ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtnsEN(b)}</div>${bkUK(b)}</div></article>
+<div class="bk-spreads">${b.spreads.map(([k, c]) => `<figure><img src="/assets/livres/${k}-sm.webp" srcset="/assets/livres/${k}-sm.webp 760w, /assets/livres/${k}.webp 1400w" sizes="(max-width:760px) 100vw, 560px" width="1400" height="991" loading="lazy" decoding="async" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("")}</div>
+<aside class="dnote" style="margin-top:40px">The French editions, <i>Livre des Ombres</i> and <i>Calendrier lunaire 2027</i>, are on the <a href="/livres/" hreflang="fr">French site</a>.</aside>
+</div></section>` });
+}
 add({ url: "/en/spells/", page: "en-spells", lang: "en", title: `All witchcraft spells (${SPELLS.length}) by chapter | Le Grimoire de Minuit`, desc: `Index of the ${SPELLS.length} spells in the Book of Shadows: protection, cleansing, binding, love, money and luck, healing, dreams, divination, glamour, elements, moon magic, sigils and Samhain.`,
   ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/spells/", "Spells"]], { url: "/en/spells/" }))],
   body: `${crumbsEN([["/en/", "Home"], [null, "Spells"]])}<section class="chap first" style="border-bottom:0">${head("The Spells", "Every spell in the grimoire", "Choose a chapter, then a spell. Each page gives the best moment to cast it, the ingredients, the ritual step by step, the incantation and the history of the spell.")}
-${RULES_EN}<div class="idx">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], im = chImgH(c.id, "idx-img"); return `<div class="idx-ch" id="${ce.slug}">${im ? `<div class="idx-head">${im}<div>` : "<div>"}<h2 class="t26"><i>${c.r}</i>${esc(ce.n)}</h2><p class="subintro" style="margin:0 0 16px">${esc(ce.i)}</p></div>${im ? "</div>" : ""}<div class="linkgrid">${ORDER.filter((x) => x.ch === c.id).map(lcardEN).join("")}</div></div>`; }).join("")}</div></section>` });
+${RULES_EN}<div class="idx">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], im = chImgH(c.id, "idx-img"); return `<div class="idx-ch" id="${ce.slug}">${im ? `<div class="idx-head">${im}<div>` : "<div>"}<h2 class="t26"><i>${c.r}</i>${esc(ce.n)}</h2><p class="subintro" style="margin:0 0 16px">${esc(ce.i)}</p></div>${im ? "</div>" : ""}<div class="linkgrid">${ORDER.filter((x) => x.ch === c.id).map(lcardEN).join("")}</div></div>`; }).join("")}</div>${AD_BOS_EN("The Book of Shadows also exists as a real book")}</section>` });
 for (const s of ORDER) {
   const e = enOf(s); if (!e) continue;
   const ce = CHAPTERS_EN[s.ch], url = enSpellUrl(s), k = ORDER.indexOf(s), pv = ORDER[k - 1], nx = ORDER[k + 1];
@@ -524,7 +552,7 @@ for (const s of ORDER) {
 <div class="prevnext">${pv ? `<a href="${enSpellUrl(pv)}"><span>← Previous spell</span><b>${esc(enOf(pv).n)}</b></a>` : "<span></span>"}${nx ? `<a class="nx" href="${enSpellUrl(nx)}"><span>Next spell →</span><b>${esc(enOf(nx).n)}</b></a>` : ""}</div>
 ${ING_EN && (INGBYSPELL[s.id] || []).length ? `<div class="related"><h2 class="t26" style="font-size:26px;margin-bottom:14px">Ingredients in this spell</h2><div class="ingchips">${INGBYSPELL[s.id].filter((i) => ING_EN[i.slug]).map((i) => `<a href="/en/plants-and-stones/${ING_EN[i.slug].slug}/">${esc(ING_EN[i.slug].n)}</a>`).join("")}</div></div>` : ""}
 <div class="related"><h2 class="t26" style="font-size:26px;margin-bottom:16px">More from “${esc(ce.n)}”</h2><div class="linkgrid">${ORDER.filter((x) => x.ch === s.ch && x !== s).map(lcardEN).join("")}</div></div>
-<div class="cta-line"><a class="btn" href="/en/spells/">All spells</a><a class="btn ghost" href="/sorts/${s.slug}/" hreflang="fr">Lire en français</a></div></section>` });
+${AD_BOS_EN()}<div class="cta-line"><a class="btn" href="/en/spells/">All spells</a><a class="btn ghost" href="/sorts/${s.slug}/" hreflang="fr">Lire en français</a></div></section>` });
 }
 
 /* English rituals and sabbats */
@@ -674,7 +702,7 @@ function blockEN(bk) {
   if (bk.quote) return `<blockquote class="dquote"><p>“${esc(bk.quote)}”</p><cite>${esc(bk.by)}</cite></blockquote>`;
   if (bk.timeline) return `<ol class="timeline dtl">${bk.timeline.map((x) => `<li><span class="yr">${esc(x[0])}</span><div><h3 class="t21">${esc(x[1])}</h3><p>${esc(x[2])}</p></div></li>`).join("")}</ol>`;
   if (bk.people) return `<div class="people">${bk.people.map((x) => `<div class="person"><p class="label">${esc(x[1])} 1692</p><h3>${esc(x[0])}</h3><p>${esc(x[2])}</p></div>`).join("")}</div>`;
-  if (bk.links) return `<div class="linkgrid" style="margin:18px 0">${bk.links.map((x) => { const h = enHref(x[0]); return `<a class="lcard" href="${h}"${h.startsWith("/en/") ? "" : ' hreflang="fr"'}><b>${esc(x[1])}</b><span>${esc(x[2])}</span></a>`; }).join("")}</div>`;
+  if (bk.links) return `<div class="linkgrid" style="margin:18px 0">${bk.links.map((x) => { const h = enHref(x[0]); return `<a class="lcard" href="${h}"${h.startsWith("/en/") || h.startsWith("http") ? "" : ' hreflang="fr"'}><b>${esc(x[1])}</b><span>${esc(x[2])}</span></a>`; }).join("")}</div>`;
   if (bk.cards) return `<div class="dcards">${bk.cards.map((x) => `<div class="dcard"><h3>${esc(x[0])}</h3><p class="dsub">${esc(x[1])}</p><p>${esc(x[2])}</p></div>`).join("")}</div>`;
   return "";
 }
