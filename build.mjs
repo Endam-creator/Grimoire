@@ -1098,7 +1098,12 @@ write(path.join(OUT, INDEXNOW_KEY + ".txt"), INDEXNOW_KEY);
 write(path.join(OUT, ".nojekyll"), "");
 write(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const prio = (u) => (u === "/" ? "1.0" : /^\/(livre-des-ombres|sorts|rituels|sabbats|dossiers)\/$/.test(u) || u.startsWith("/dossiers/") ? "0.9" : u.startsWith("/sorts/") ? "0.8" : "0.7");
-write(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE}${p.url}</loc><lastmod>${TODAY}</lastmod><priority>${prio(p.url)}</priority></url>`).join("\n")}\n</urlset>\n`);
+/* sitemap : dates de mise à jour stables (changent seulement quand le contenu change) + équivalents FR/EN */
+const LMF = "lastmod.json", LM = fs.existsSync(LMF) ? JSON.parse(fs.readFileSync(LMF, "utf8")) : {};
+for (const p of pages) { const h = crypto.createHash("sha1").update(String(p.title) + String(p.desc) + String(p.body)).digest("hex").slice(0, 16); if (!LM[p.url] || LM[p.url][0] !== h) LM[p.url] = [h, TODAY]; }
+fs.writeFileSync(LMF, JSON.stringify(Object.fromEntries(Object.entries(LM).filter(([u]) => pages.some((p) => p.url === u)).sort()), null, 0).replace(/\],/g, "],\n") + "\n");
+const altLinks = (p) => { const fr = p.lang === "en" ? ALT_EN_FR[p.url] : p.url, en = p.lang === "en" ? p.url : ALT_FR_EN[p.url]; return fr && en ? `<xhtml:link rel="alternate" hreflang="fr" href="${SITE}${fr}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${fr}"/>` : ""; };
+write(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pages.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE}${p.url}</loc><lastmod>${LM[p.url][1]}</lastmod><priority>${prio(p.url)}</priority>${altLinks(p)}</url>`).join("\n")}\n</urlset>\n`);
 /* fichiers d'import Pinterest : 3 épingles par jour, par lots de 14 jours maximum */
 {
   const order = PINS.slice().sort((a, b) => a.prio - b.prio);
