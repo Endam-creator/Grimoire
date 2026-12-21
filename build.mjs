@@ -182,15 +182,15 @@ function buildFonts(dest) {
 
 /* ---------- gabarit ---------- */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const NAV = [
-  ["/livre-des-ombres/", "Livre des Ombres", "livre", true], ["/sorts/", "Sorts", "sorts"], ["/atelier/", "Atelier", "atelier"],
-  ["/rituels/", "Rituels", "rituels"], ["/sabbats/", "Sabbats", "sabbats"], ["/outils/", "Outils", "outils"], ["/recettes/", "Recettes", "recettes"],
-  ["/divination/", "Divination", "divination"], ["/correspondances/", "Correspondances", "correspondances"], ["/dossiers/", "Dossiers", "dossiers"], ["/histoire/", "Histoire", "histoire"],
-  ["/figures/", "Figures", "figures"], ["/glossaire/", "Glossaire", "glossaire"], ["/livres/", "Les livres", "livres"],
+// menu en 4 familles ; [adresse, libellé, page, mis en avant, visible dans la barre du haut sur ordinateur]
+const NAVG = [
+  ["Pratiquer", [["/sorts/", "Sorts", "sorts", 0, 1], ["/rituels/", "Rituels", "rituels", 0, 1], ["/sabbats/", "Sabbats", "sabbats", 0, 1], ["/atelier/", "Atelier de sorts & sigils", "atelier"]]],
+  ["Les savoirs", [["/divination/", "Divination & tarot", "divination", 0, 1], ["/correspondances/", "Correspondances", "correspondances"], ["/ingredients/", "Plantes & pierres", "ingredients"], ["/outils/", "Outils de la sorcière", "outils"], ["/recettes/", "Recettes", "recettes"]]],
+  ["L’histoire", [["/histoire/", "Histoire", "histoire", 0, 1], ["/figures/", "Grandes figures", "figures"], ["/dossiers/", "Dossiers & enquêtes", "dossiers"], ["/glossaire/", "Glossaire", "glossaire"]]],
+  ["Les livres", [["/livre-des-ombres/", "Livre des Ombres", "livre", 1, 1], ["/livres/", "Les livres", "livres", 0, 1]]],
 ];
-// rubriques secondaires : dans le menu déroulant sur ordinateur
-const NAVSEC = new Set(["atelier", "outils", "recettes", "correspondances", "figures", "glossaire"]);
-const SECTION = { sort: "sorts", rituel: "rituels", sabbat: "sabbats", dossier: "dossiers" };
+const navHTML = (groups, isCur) => groups.map(([g, items]) => `<div class="nav-grp"><p class="nav-gt">${g}</p>${items.map(([h, t, k, hl, top]) => `<a class="${[hl ? "hl" : "", top ? "" : "sec"].filter(Boolean).join(" ")}" href="${h}"${isCur(k) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</div>`).join("");
+const SECTION = { sort: "sorts", rituel: "rituels", sabbat: "sabbats", dossier: "dossiers", ingredient: "ingredients" };
 const MOONICON = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.2A9 9 0 1 0 20.8 15 7.2 7.2 0 0 1 15.5 3.2Z" fill="none" stroke="#d9a95b" stroke-width="1.4"/><circle cx="18.5" cy="6" r="1" fill="#d9a95b"/></svg>`;
 let VER = "1";
 // pages qui ont besoin des données et du moteur de rendu (les autres sont entièrement statiques)
@@ -201,13 +201,12 @@ const ANALYTICS = GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER
 
 const FLAG_EN = `<svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`;
 const FLAG_FR = `<svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg>`;
-const NAV_EN = [
-  ["/en/spells/", "Spells", "en-spells", true], ["/en/rituals/", "Rituals", "en-rituals"], ["/en/sabbats/", "Sabbats", "en-sabbats"], ["/en/tools/", "Tools", "en-tools"], ["/en/recipes/", "Recipes", "en-recipes"],
-  ["/en/divination/", "Divination", "en-divination"], ["/en/correspondences/", "Correspondences", "en-correspondences"], ["/en/dossiers/", "Features", "en-dossiers"], ["/en/history/", "History", "en-history"],
-  ["/en/figures/", "Figures", "en-figures"], ["/en/glossary/", "Glossary", "en-glossary"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"], ["/en/books/", "Books", "en-books"],
+const NAVG_EN = [
+  ["Practice", [["/en/spells/", "Spells", "en-spells", 1, 1], ["/en/rituals/", "Rituals", "en-rituals", 0, 1], ["/en/sabbats/", "Sabbats", "en-sabbats", 0, 1]]],
+  ["Knowledge", [["/en/divination/", "Divination & tarot", "en-divination", 0, 1], ["/en/correspondences/", "Correspondences", "en-correspondences"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"], ["/en/tools/", "The witch’s tools", "en-tools"], ["/en/recipes/", "Recipes", "en-recipes"]]],
+  ["History", [["/en/history/", "History", "en-history", 0, 1], ["/en/figures/", "Famous figures", "en-figures"], ["/en/dossiers/", "Features & investigations", "en-dossiers"], ["/en/glossary/", "Glossary", "en-glossary"]]],
+  ["Books", [["/en/books/", "Books", "en-books", 0, 1]]],
 ];
-// secondary sections: in the drop-down menu on desktop, as in French
-const NAVSEC_EN = new Set(["en-tools", "en-recipes", "en-correspondences", "en-figures", "en-glossary"]);
 const SRCH_BTN_EN = `<button class="icon-btn" id="srch-btn" type="button" aria-label="Search the grimoire" title="Search (press /)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
 const SRCH_EN = `<div class="srch" id="srch" hidden role="dialog" aria-modal="true" aria-label="Search"><div class="srch-box"><div class="srch-top"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#d9a95b" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="#d9a95b" stroke-width="1.8" stroke-linecap="round"/></svg><input id="srch-in" type="search" placeholder="Spell, plant, sabbat, witch…" aria-label="Search the whole grimoire" autocomplete="off"><button class="icon-btn" id="srch-close" type="button" aria-label="Close search">✕</button></div><div id="srch-res" aria-live="polite"></div></div></div>`;
 const ENSEC = { "en-spell": "en-spells", "en-ritual": "en-rituals", "en-sabbat": "en-sabbats", "en-dossier": "en-dossiers", "en-ingredient": "en-ingredients" };
@@ -216,7 +215,7 @@ function headerEN(page, alt) {
   return `<header class="topbar"><div class="topbar-in">
 <a class="brand" href="/en/" aria-label="Le Grimoire de Minuit, home">${MOONICON}<span>Le Grimoire de Minuit</span></a>
 <div class="tb-actions"><a class="icon-btn lang-btn" href="${fr}" hreflang="fr" lang="fr" title="Lire en français" aria-label="Lire cette page en français">${FLAG_FR.replace('class="fl-fr"', 'class="fl-on"')}</a>${SRCH_BTN_EN}<button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-<nav class="nav" id="nav" aria-label="Sections">${NAV_EN.map(([h, t, k, hl]) => `<a${hl ? ' class="hl"' : NAVSEC_EN.has(k) ? ' class="sec"' : ""} href="${h}"${k && (page === k || ENSEC[page] === k) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+<nav class="nav" id="nav" aria-label="Sections">${navHTML(NAVG_EN, (k) => k && (page === k || ENSEC[page] === k))}</nav>
 </div></header>
 ${SRCH_EN}`;
 }
@@ -225,7 +224,7 @@ function header(page, url) {
   return `<header class="topbar"><div class="topbar-in">
 <a class="brand" href="/" aria-label="Le Grimoire de Minuit, accueil">${MOONICON}<span>Le Grimoire de Minuit</span></a>
 <div class="tb-actions">${ALT_FR_EN[url] ? `<a class="icon-btn lang-btn" href="${ALT_FR_EN[url]}" hreflang="en" lang="en" title="Read in English" aria-label="Read this page in English">${FLAG_EN.replace('class="fl-en"', 'class="fl-on"')}</a>` : `<a class="icon-btn lang-btn" id="lang-btn" href="https://grimoire-endam--digital-com.translate.goog/?_x_tr_sl=fr&amp;_x_tr_tl=en&amp;_x_tr_hl=en" rel="nofollow noopener" hreflang="en" lang="en" title="Read in English (automatic translation)" aria-label="Read this page in English (automatic translation)"><svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg></a>`}<button class="icon-btn" id="srch-btn" type="button" aria-label="Rechercher dans le grimoire" title="Rechercher (touche /)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-<nav class="nav" id="nav" aria-label="Sections">${NAV.map(([h, t, k, hl]) => `<a${hl ? ' class="hl"' : NAVSEC.has(k) ? ' class="sec"' : ""} href="${h}"${k === cur ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+<nav class="nav" id="nav" aria-label="Sections">${navHTML(NAVG, (k) => k === cur)}</nav>
 </div></header>
 <div class="srch" id="srch" hidden role="dialog" aria-modal="true" aria-label="Recherche"><div class="srch-box"><div class="srch-top"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#d9a95b" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="#d9a95b" stroke-width="1.8" stroke-linecap="round"/></svg><input id="srch-in" type="search" placeholder="Sort, plante, sabbat, sorcière…" aria-label="Rechercher dans tout le grimoire" autocomplete="off"><button class="icon-btn" id="srch-close" type="button" aria-label="Fermer la recherche">✕</button></div><div id="srch-res" aria-live="polite"></div></div></div>`;
 }

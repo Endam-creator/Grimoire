@@ -761,3 +761,17 @@ html,body{overflow-x:clip}
 .lang-btn:hover svg{opacity:1}
 .lang-btn .fl-fr,.tr-en .lang-btn .fl-en{display:none}
 .tr-en .lang-btn .fl-fr{display:block}
+/* menu en familles : barre courte quand il est fermé, quatre colonnes titrées quand il est ouvert */
+.nav-grp{display:contents}
+.nav-gt{display:none;margin:0}
+@media (min-width:1101px){
+  .topbar:not(.open) .nav a.hl{order:-1}
+  .topbar.open .nav{grid-template-columns:repeat(4,1fr);gap:8px 28px;padding:18px 0 14px}
+}
+@media (max-width:1100px){.topbar.open .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 24px;padding:16px 0 12px}}
+@media (max-width:900px){.topbar.open .nav{grid-template-columns:repeat(2,1fr);gap:18px 20px}}
+@media (max-width:420px){.topbar.open .nav{grid-template-columns:1fr;gap:14px}}
+.topbar.open .nav-grp{display:flex;flex-direction:column;gap:2px;min-width:0}
+.topbar.open .nav-gt{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);padding:0 10px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.topbar.open .nav a,.topbar.open .nav a.sec{display:block;white-space:normal;font-size:16px;padding:8px 10px}
+.topbar.open .nav a.hl{border:1px solid rgba(217,169,91,.4);background:none}
