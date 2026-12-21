@@ -775,3 +775,29 @@ html,body{overflow-x:clip}
 .topbar.open .nav-gt{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);padding:0 10px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .topbar.open .nav a,.topbar.open .nav a.sec{display:block;white-space:normal;font-size:16px;padding:8px 10px}
 .topbar.open .nav a.hl{border:1px solid rgba(217,169,91,.4);background:none}
+/* pages livres : pourquoi le papier, FAQ, barre d'achat fixe sur mobile */
+.bk-ship{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--bone-dim);margin-top:10px}
+.bk-why{margin:6px 0 34px;padding:22px 24px;border:1px solid var(--line);border-left:2px solid var(--gold);background:rgba(217,169,91,.04)}
+.bk-why ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bk-why li{line-height:1.55;color:var(--bone-dim)}
+.bk-why li b{display:block;font-family:var(--display);font-weight:400;font-size:18px;color:var(--bone);margin-bottom:4px}
+@media (max-width:760px){.bk-why ul{grid-template-columns:1fr;gap:14px}}
+.bk-faq{margin-top:46px}
+.bk-faq h2{font-family:var(--display);font-weight:400;font-size:28px;margin-bottom:12px}
+.bk-faq details{border-top:1px solid var(--line);padding:14px 0}
+.bk-faq details:last-child{border-bottom:1px solid var(--line)}
+.bk-faq summary{cursor:pointer;font-family:var(--display);font-size:19px;color:var(--bone);list-style:none;display:flex;justify-content:space-between;gap:16px}
+.bk-faq summary::-webkit-details-marker{display:none}
+.bk-faq summary::after{content:"+";color:var(--gold);font-family:var(--mono)}
+.bk-faq details[open] summary::after{content:"−"}
+.bk-faq details p{margin:10px 0 2px;color:var(--bone-dim);line-height:1.65;max-width:70ch}
+.bk-taste{margin-top:26px;color:var(--bone-dim)}
+.bk-taste a{color:var(--gold)}
+.bk-sticky,.bk-sticky-pad{display:none}
+@media (max-width:760px){
+  .bk-sticky{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(18,14,24,.96);border-top:1px solid var(--gold);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .bk-sticky a{flex:1;text-align:center;font-family:var(--display);font-size:15px;padding:10px 6px;border:1px solid rgba(217,169,91,.5);border-radius:3px;color:var(--gold);text-decoration:none;white-space:nowrap}
+  .bk-sticky a:first-child{background:var(--gold);color:#16111d;border-color:var(--gold)}
+  .bk-sticky-pad{display:block;height:72px}
+}
+.bk-spreads figure:nth-child(3):last-child{grid-column:1/-1;width:min(100%,760px);justify-self:center}

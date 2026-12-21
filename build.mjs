@@ -96,12 +96,31 @@ const AMZ = (asin) => `https://www.amazon.fr/dp/${asin}`;
 const BOOKS = {
   livre: { slug: "livre-des-ombres", n: "Livre des Ombres", sub: "57 sorts, rituels et correspondances, et des pages pour écrire les tiens", cover: "livre-des-ombres", pages: 194,
     buy: [["Livre broché", "24,99 €", AMZ("B0HSVBQ56P"), "amazon-livre-broche"], ["Ebook Kindle", "7,99 €", AMZ("B0HB2FLVQ1"), "amazon-livre-kindle"]],
-    spreads: [["livre-chapitre", "L’ouverture d’un chapitre : une gravure ancienne et ses sorts"], ["livre-sort", "Un sort sur une double page : moment, ingrédients, rituel, incantation, histoire et notes"]] },
+    isbn: "", spreads: [["livre-chapitre", "L’ouverture d’un chapitre : une gravure ancienne et ses sorts"], ["livre-sort", "Un sort sur une double page : moment, ingrédients, rituel, incantation, histoire et notes"], ["livre-pages", "Les pages à remplir : « Mes propres sorts » et le journal des lunes, mois par mois"]] },
   cal: { slug: "calendrier-lunaire-2027", n: "Calendrier lunaire 2027", sub: "Les lunes, les sabbats et les gestes de l’année, à l’heure de Paris", cover: "calendrier-lunaire-2027", pages: 30,
     buy: [["Livre broché", "13,99 €", AMZ("B0HSQCQVX4"), "amazon-calendrier-broche"]],
-    spreads: [["calendrier-janvier", "Janvier : la lune du loup, ses quatre phases, le mois jour par jour et tes intentions"]] },
+    isbn: "", spreads: [["calendrier-janvier", "Janvier : la lune du loup, ses quatre phases, le mois jour par jour et tes intentions"], ["calendrier-guide", "Le guide des phases, les huit sabbats de 2027 et l’année entière en un regard"]] },
 };
 const BOOKAUTHOR = "Théo Lunel";
+/* page de vente : données Google (un livre, ses formats), FAQ, barre d'achat fixe sur mobile */
+const bookLD = (b, lang, cur, url) => ({ "@context": "https://schema.org", "@type": "Book", name: b.n, alternativeHeadline: b.sub, author: { "@type": "Person", name: BOOKAUTHOR }, inLanguage: lang, numberOfPages: b.pages, image: `${SITE}/assets/livres/${b.cover}.webp`, url,
+  workExample: b.buy.map(([f, pr, u]) => ({ "@type": "Book", bookFormat: /kindle|ebook/i.test(f) ? "https://schema.org/EBook" : "https://schema.org/Paperback", ...(b.isbn && !/kindle|ebook/i.test(f) ? { isbn: b.isbn } : {}), inLanguage: lang,
+    offers: { "@type": "Offer", price: pr.replace(/[^0-9,.]/g, "").replace(",", "."), priceCurrency: cur, availability: "https://schema.org/InStock", url: u } })) });
+const faqLD = (qa) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
+const faqHTML = (title, qa) => `<section class="bk-faq"><h2>${title}</h2>${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>`;
+const whyHTML = (title, items) => `<div class="bk-why"><p class="label">${title}</p><ul>${items.map(([b, t]) => `<li><b>${b}</b>${t}</li>`).join("")}</ul></div>`;
+const stickyHTML = (links, label = "Acheter sur Amazon") => `<div class="bk-sticky" aria-label="${label}">${links.map(([t, u, ev]) => `<a href="${u}" target="_blank" rel="noopener" data-goatcounter-click="${ev}-mobile">${t}</a>`).join("")}</div><div class="bk-sticky-pad" aria-hidden="true"></div>`;
+const FAQ_FR = [
+  ["Quelle différence avec le site, qui est gratuit ?", "Le site reste entièrement gratuit. Le livre réunit les 57 sorts, les tables de correspondances et les huit sabbats dans un seul objet, dans l’ordre d’un vrai grimoire, avec ce qu’un écran ne peut pas offrir : des lignes pour tes notes à chaque sort, des pages pour écrire tes propres sorts et un journal des lunes."],
+  ["Livre broché ou ebook Kindle ?", "Le broché est fait pour être annoté et gardé près de l’autel : les pages à remplir n’ont de sens qu’en papier. L’ebook est pratique pour lire et retrouver un sort en un instant, sur liseuse Kindle, téléphone ou tablette (avec l’application Kindle gratuite)."],
+  ["Le calendrier est-il à l’heure de Paris ?", "Oui. Toutes les heures de phases, d’équinoxes et de solstices sont données à l’heure de Paris, heure d’été comprise. Elles valent aussi pour la Belgique, la Suisse et le Luxembourg."],
+  ["Puis-je l’offrir ?", "Oui. Sur Amazon, il suffit d’indiquer l’adresse de la personne au moment de la commande pour le faire livrer directement chez elle. Le calendrier est un joli cadeau pour Yule, Noël ou le Nouvel An."],
+];
+const FAQ_EN = [
+  ["What is the difference with the website, which is free?", "The website stays entirely free. The book gathers the 57 spells, the tables of correspondences and the eight sabbats into one object, in the order of a real grimoire, with what a screen cannot give you: lines for your notes on every spell, pages to write your own spells and a moon journal."],
+  ["Paperback or Kindle ebook?", "The paperback is made to be written in and kept by the altar: the pages to fill only make sense on paper. The ebook is handy for reading and finding a spell in seconds, on a Kindle, a phone or a tablet (with the free Kindle app)."],
+  ["Can I give it as a gift?", "Yes. On Amazon, simply enter the recipient’s address when you order and it will be delivered straight to them."],
+];
 const BKDIR = path.join(IMGSRC, "boutique");
 async function writeBooks(dest) {
   mk(path.join(dest, "assets/livres"));
@@ -126,7 +145,7 @@ const BOOKS_EN = {
   bos: { slug: "book-of-shadows", n: "Book of Shadows", sub: "An illustrated grimoire of 57 spells, rituals and correspondences, with pages to write your own", cover: "book-of-shadows", pages: 194,
     buy: [["Paperback", "$24.99", AMZC("B0HWCXXNBZ"), "amazon-en-book-paperback"], ["Kindle ebook", "$7.99", AMZC("B0HW2DGT8Y"), "amazon-en-book-kindle"]],
     uk: [["Paperback", AMZUK("B0HWCXXNBZ")], ["Kindle", AMZUK("B0HW2DGT8Y")]],
-    spreads: [["book-chapter", "A chapter opening: an old engraving and its spells"], ["book-spell", "One spell on a two-page spread: timing, ingredients, ritual, incantation, history and notes"]] },
+    isbn: "", spreads: [["book-chapter", "A chapter opening: an old engraving and its spells"], ["book-spell", "One spell on a two-page spread: timing, ingredients, ritual, incantation, history and notes"], ["book-pages", "The pages to fill: “My own spells” and the moon journal, month by month"]] },
 };
 const bkCoverEN = (b, cls = "bk-cv", lazy = true) => bkCover(b, cls, lazy).replace(/alt="[^"]*"/, `alt="Cover of the book ${esc(b.n)}"`);
 const bkBtnsEN = (b, small = false) => b.buy.map(([f, pr, u, ev], i) => `<a class="btn${i ? " ghost" : ""}${small ? " small" : ""}" href="${u}" target="_blank" rel="noopener" data-goatcounter-click="${ev}" data-goatcounter-title="${esc(b.n + " · " + f)}">${f} · ${pr}</a>`).join("");
@@ -398,23 +417,26 @@ ${NL()}
 <a href="/figures/"><b>Les figures</b><span>De Circé à Doreen Valiente</span></a>
 </div></div></section>` });
 
-add({ url: "/livres/", page: "livres", title: "Les livres du Grimoire de Minuit : Livre des Ombres et Calendrier lunaire 2027", desc: "Le Livre des Ombres illustré (57 sorts, 194 pages en couleur) et le Calendrier lunaire 2027 du Grimoire de Minuit, en livre broché et en ebook Kindle sur Amazon.",
-  ld: Object.values(BOOKS).map((b) => ({ "@context": "https://schema.org", "@type": "Book", name: b.n, alternativeHeadline: b.sub, author: { "@type": "Person", name: BOOKAUTHOR }, inLanguage: "fr", numberOfPages: b.pages, image: `${SITE}/assets/livres/${b.cover}.webp`, url: `${SITE}/livres/#${b.slug}`,
-    offers: b.buy.map(([f, pr, u]) => ({ "@type": "Offer", name: f, price: pr.replace(/[^0-9,]/g, "").replace(",", "."), priceCurrency: "EUR", availability: "https://schema.org/InStock", url: u })) })),
+add({ url: "/livres/", page: "livres", title: "Livre des Ombres illustré et Calendrier lunaire 2027", desc: "Le Livre des Ombres illustré (57 sorts, 194 pages en couleur) et le Calendrier lunaire 2027 du Grimoire de Minuit, en livre broché et en ebook Kindle sur Amazon.",
+  ld: [bookLD(BOOKS.livre, "fr", "EUR", `${SITE}/livres/#${BOOKS.livre.slug}`), bookLD(BOOKS.cal, "fr", "EUR", `${SITE}/livres/#${BOOKS.cal.slug}`), faqLD(FAQ_FR)],
   body: `${crumbs([["/", "Accueil"], [null, "Les livres"]])}<section class="chap first" style="border-bottom:0">${head("Les Livres", "Le grimoire, en vrai livre", "Pour garder le grimoire sur une étagère, l’annoter au crayon et l’emporter près de l’autel. Deux livres illustrés, imprimés en couleur et disponibles sur Amazon.")}
 <div class="body-col">
 <article class="bk" id="${BOOKS.livre.slug}"><div class="bk-art">${bkCover(BOOKS.livre, "bk-cv", false)}</div><div class="bk-txt"><p class="label">Édition illustrée · ${BOOKS.livre.pages} pages en couleur</p><h2>${BOOKS.livre.n}</h2><p class="bk-sub">${esc(BOOKS.livre.sub)}</p>
 <p>Un vrai Livre des Ombres illustré, à garder, à compléter et à transmettre. Les 57 sorts du grimoire, tirés de la magie populaire européenne, de la Wicca et de la sorcellerie moderne, classés en 13 chapitres. Chaque sort tient sur une double page : le moment conseillé, les ingrédients, le rituel pas à pas, l’incantation, les variantes, son histoire, et des lignes pour tes notes.</p>
 <ul class="bk-list"><li>Les tables de correspondances : jours, couleurs, plantes, pierres, flamme, formes et les 22 arcanes du tarot</li><li>Les huit sabbats de la roue de l’année</li><li>10 pages pour écrire tes propres sorts et 12 pages de journal des lunes</li><li>Des gravures et peintures anciennes : Dürer, Schongauer, Füssli, Waterhouse, Goya…</li></ul>
-<p class="bk-spec">Broché grand format 21,6 × 27,9 cm · ebook Kindle · par ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtns(BOOKS.livre)}</div></div></article>
+<p class="bk-spec">Broché grand format 21,6 × 27,9 cm · ebook Kindle · par ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtns(BOOKS.livre)}</div><p class="bk-ship">Imprimé en couleur · livré par Amazon</p></div></article>
+${whyHTML("Pourquoi le livre, si le grimoire est gratuit ?", [["Loin de l’écran, près de l’autel. ", "On le lit à la bougie, on l’emporte au jardin, et le téléphone reste éteint pendant le rituel."], ["Il se remplit. ", "Des lignes de notes à chaque sort, 10 pages pour tes propres sorts et 12 pages de journal des lunes : au fil des années, il devient ton Livre des Ombres."], ["Un bel objet à garder et à transmettre. ", "194 pages illustrées en couleur, grand format, avec les gravures anciennes qui font l’âme du grimoire."]])}
 <div class="bk-spreads">${BOOKS.livre.spreads.map(([k, c]) => `<figure><img src="/assets/livres/${k}-sm.webp" srcset="/assets/livres/${k}-sm.webp 760w, /assets/livres/${k}.webp 1400w" sizes="(max-width:760px) 100vw, 560px" width="1400" height="991" loading="lazy" decoding="async" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("")}</div>
 <article class="bk" id="${BOOKS.cal.slug}"><div class="bk-art">${bkCover(BOOKS.cal)}</div><div class="bk-txt"><p class="label">Calendrier illustré · ${BOOKS.cal.pages} pages en couleur</p><h2>${BOOKS.cal.n}</h2><p class="bk-sub">${esc(BOOKS.cal.sub)}</p>
 <p>Douze lunes, huit sabbats, une année de magie. Chaque mois s’ouvre sur une double page : une gravure ancienne, le nom traditionnel de la lune, ses quatre phases à la minute près, le sabbat du mois, un geste de saison et le sort conseillé ; puis le mois jour par jour, avec des cadres pour noter tes intentions et ce que la lune t’a montré.</p>
 <ul class="bk-list"><li>Un guide des phases : quoi commencer, quoi lâcher, quand</li><li>Les huit sabbats de 2027, avec les dates exactes des équinoxes et des solstices</li><li>L’année entière sur une seule page</li><li>Les grands rendez-vous du ciel : l’éclipse de Soleil du 2 août, les deux nouvelles lunes d’août</li></ul>
-<p class="bk-spec">Broché grand format 21,6 × 27,9 cm · par ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtns(BOOKS.cal)}</div></div></article>
-<div class="bk-spreads one">${BOOKS.cal.spreads.map(([k, c]) => `<figure><img src="/assets/livres/${k}-sm.webp" srcset="/assets/livres/${k}-sm.webp 760w, /assets/livres/${k}.webp 1400w" sizes="(max-width:760px) 100vw, 760px" width="1400" height="991" loading="lazy" decoding="async" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("")}</div>
+<p class="bk-spec">Broché grand format 21,6 × 27,9 cm · par ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtns(BOOKS.cal)}</div><p class="bk-ship">Imprimé en couleur · livré par Amazon</p></div></article>
+${whyHTML("Pourquoi un calendrier papier ?", [["Toute l’année sous les yeux. ", "Les phases à la minute près, les huit sabbats, le geste et le sort de chaque mois, sans rien avoir à chercher en ligne."], ["Déjà à l’heure de Paris. ", "Tout est calculé et converti pour toi, heure d’été comprise."], ["On écrit dedans. ", "Tes intentions du mois, ce que la lune t’a montré, et le bilan de l’année pour préparer 2028."]])}
+<div class="bk-spreads">${BOOKS.cal.spreads.map(([k, c]) => `<figure><img src="/assets/livres/${k}-sm.webp" srcset="/assets/livres/${k}-sm.webp 760w, /assets/livres/${k}.webp 1400w" sizes="(max-width:760px) 100vw, 760px" width="1400" height="991" loading="lazy" decoding="async" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("")}</div>
+${faqHTML("Questions fréquentes", FAQ_FR)}
+<p class="bk-taste">Pour goûter au livre avant de l’acheter, lis trois sorts complets sur le site : <a href="/sorts/bouteille-de-sorciere/">la bouteille de sorcière</a>, <a href="/sorts/eau-de-lune/">l’eau de lune</a> et <a href="/sorts/bocal-d-abondance/">le bocal d’abondance</a>.</p>
 <aside class="dnote" style="margin-top:48px">Le grimoire en ligne reste entièrement gratuit. Acheter un livre, c’est aussi la meilleure façon de soutenir le site et de lui permettre de grandir.</aside>
-</div></section>` });
+</div></section>${stickyHTML([[`Livre des Ombres · ${BOOKS.livre.buy[0][1]}`, BOOKS.livre.buy[0][2], BOOKS.livre.buy[0][3]], [`Calendrier · ${BOOKS.cal.buy[0][1]}`, BOOKS.cal.buy[0][2], BOOKS.cal.buy[0][3]]])}` });
 
 add({ url: "/livre-des-ombres/", page: "livre", title: "Le Livre des Ombres — grimoire de sorts à feuilleter | Le Grimoire de Minuit", desc: `Feuillette un Livre des Ombres de ${SPELLS.length} sorts : protection, amour, prospérité, bannissement, divination, magie lunaire. Recherche par ingrédient, lune ou niveau.`,
   body: `<section class="chap first" id="livre" style="border-bottom:0">
@@ -522,18 +544,20 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 </div>
 <aside class="dnote" style="margin-top:48px">Le Grimoire de Minuit was first written in French, and every page has been translated into English by hand. <a href="/" hreflang="fr">Visit the French site</a>.</aside></div></section>` });
 { const b = BOOKS_EN.bos;
-add({ url: "/en/books/", page: "en-books", lang: "en", title: "Book of Shadows: the illustrated grimoire as a real book | Le Grimoire de Minuit", desc: "The Book of Shadows of Le Grimoire de Minuit: 57 spells, rituals and correspondences in an illustrated edition of 194 colour pages. Paperback and Kindle ebook on Amazon.",
-  ld: [{ "@context": "https://schema.org", "@type": "Book", name: b.n, alternativeHeadline: b.sub, author: { "@type": "Person", name: BOOKAUTHOR }, inLanguage: "en", numberOfPages: b.pages, image: `${SITE}/assets/livres/${b.cover}.webp`, url: `${SITE}/en/books/#${b.slug}`,
-    offers: b.buy.map(([f, pr, u]) => ({ "@type": "Offer", name: f, price: pr.replace(/[^0-9.]/g, ""), priceCurrency: "USD", availability: "https://schema.org/InStock", url: u })) }],
+add({ url: "/en/books/", page: "en-books", lang: "en", title: "Book of Shadows: illustrated grimoire, paperback & Kindle", desc: "The Book of Shadows of Le Grimoire de Minuit: 57 spells, rituals and correspondences in an illustrated edition of 194 colour pages. Paperback and Kindle ebook on Amazon.",
+  ld: [bookLD(b, "en", "USD", `${SITE}/en/books/#${b.slug}`), faqLD(FAQ_EN)],
   body: `${crumbsEN([["/en/", "Home"], [null, "Books"]])}<section class="chap first" style="border-bottom:0">${head("The Books", "The grimoire as a real book", "To keep the grimoire on a shelf, write in it with a pencil and carry it to the altar. An illustrated book, printed in colour and available on Amazon.")}
 <div class="body-col">
 <article class="bk" id="${b.slug}"><div class="bk-art">${bkCoverEN(b, "bk-cv", false)}</div><div class="bk-txt"><p class="label">Illustrated edition · ${b.pages} colour pages</p><h2>${b.n}</h2><p class="bk-sub">${esc(b.sub)}</p>
 <p>A real Book of Shadows, illustrated, to keep, to fill and to hand down. The 57 spells of the grimoire, drawn from European folk magic, Wicca and modern witchcraft, arranged in 13 chapters. Each spell fills a two-page spread: the best moment to cast it, the ingredients, the ritual step by step, the incantation, variations, its history, and lines for your notes.</p>
 <ul class="bk-list"><li>The tables of correspondences: days, colours, plants, stones, the flame, shapes and the 22 major arcana of the tarot</li><li>The eight sabbats of the Wheel of the Year</li><li>10 pages to write your own spells and a 12-month moon journal</li><li>Old engravings and paintings: Dürer, Schongauer, Fuseli, Waterhouse, Goya…</li></ul>
-<p class="bk-spec">Large-format paperback, 8.5 × 11 in · Kindle ebook · by ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtnsEN(b)}</div>${bkUK(b)}</div></article>
+<p class="bk-spec">Large-format paperback, 8.5 × 11 in · Kindle ebook · by ${BOOKAUTHOR}</p><div class="bk-btns">${bkBtnsEN(b)}</div><p class="bk-ship">Printed in colour · shipped by Amazon</p>${bkUK(b)}</div></article>
+${whyHTML("Why the book, when the grimoire is free?", [["Away from the screen, by the altar. ", "Read it by candlelight, take it into the garden, and keep your phone switched off during the ritual."], ["It fills up. ", "Lines for notes on every spell, 10 pages for your own spells and 12 pages of moon journal: over the years, it becomes your own Book of Shadows."], ["A beautiful object to keep and hand down. ", "194 illustrated colour pages in large format, with the old engravings that give the grimoire its soul."]])}
 <div class="bk-spreads">${b.spreads.map(([k, c]) => `<figure><img src="/assets/livres/${k}-sm.webp" srcset="/assets/livres/${k}-sm.webp 760w, /assets/livres/${k}.webp 1400w" sizes="(max-width:760px) 100vw, 560px" width="1400" height="991" loading="lazy" decoding="async" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("")}</div>
+${faqHTML("Frequently asked questions", FAQ_EN)}
+<p class="bk-taste">To get a taste of the book before buying it, read three full spells on the site: <a href="/en/spells/witch-bottle/">the witch bottle</a>, <a href="/en/spells/how-to-make-moon-water/">moon water</a> and <a href="/en/spells/abundance-money-jar/">the abundance jar</a>.</p>
 <aside class="dnote" style="margin-top:40px">The French editions, <i>Livre des Ombres</i> and <i>Calendrier lunaire 2027</i>, are on the <a href="/livres/" hreflang="fr">French site</a>.</aside>
-</div></section>` });
+</div></section>${stickyHTML([[`Paperback · ${b.buy[0][1]}`, b.buy[0][2], b.buy[0][3]], [`Kindle · ${b.buy[1][1]}`, b.buy[1][2], b.buy[1][3]]], "Buy on Amazon")}` });
 }
 add({ url: "/en/spells/", page: "en-spells", lang: "en", title: `All witchcraft spells (${SPELLS.length}) by chapter | Le Grimoire de Minuit`, desc: `Index of the ${SPELLS.length} spells in the Book of Shadows: protection, cleansing, binding, love, money and luck, healing, dreams, divination, glamour, elements, moon magic, sigils and Samhain.`,
   ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/spells/", "Spells"]], { url: "/en/spells/" }))],
