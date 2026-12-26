@@ -270,7 +270,7 @@ function footerEN() {
   const col = (t, l) => `<div><h2>${t}</h2><ul>${l.map(([h, x]) => `<li><a href="${h}"${h.startsWith("/en/") || h.startsWith("http") ? "" : ' hreflang="fr"'}>${x}</a></li>`).join("")}</ul></div>`;
   return `<footer class="site-foot">
 <div><a class="brand" href="/en/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>An online grimoire of witchcraft: spells, rituals and traditions from European folk magic, with their history. Written in French, translated into English. For cultural purposes. A project by <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a>.</p></div>
-${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ["/en/dossiers/", "Features"], ...DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).slice(0, 3).map((d) => [`/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`, DOSSIERS_EN[d.slug].n])])}
+${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ["/en/dossiers/", "Features"], ...DOSSIERS.filter((d) => ["chasse-sauvage", "salem", "objets-caches-dans-les-murs"].includes(d.slug) && DOSSIERS_EN[d.slug]).map((d) => [`/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`, DOSSIERS_EN[d.slug].n])])}
 ${col("Spells by chapter", Object.values(CHAPTERS_EN).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
 ${col("Knowledge", [["/en/history/", "History of witchcraft"], ["/en/figures/", "Famous witches"], ["/en/plants-and-stones/", "Plants & stones"], ["/en/correspondences/", "Correspondences"], ["/en/divination/", "Divination & tarot"], ["/en/tools/", "The witch's tools"], ["/en/recipes/", "Recipes"], ["/en/glossary/", "Glossary"]])}
 ${col("The book", [["/en/books/", "Book of Shadows (Amazon)"], [AMZC("B0HWCXXNBZ"), "Paperback · $24.99"], [AMZC("B0HW2DGT8Y"), "Kindle ebook · $7.99"]])}
@@ -362,6 +362,9 @@ const add = (p) => pages.push(p);
 
 // Fil des nouveautés : ajoute une ligne en haut à chaque mise à jour du site (la plus récente en premier).
 const NEWS = [
+  ["2026-12-26", "/dossiers/chasse-sauvage/", "Dossier : La Chasse sauvage", "L’armée des morts des Douze Nuits, et pourquoi il ne fallait pas laisser son linge dehors."],
+  ["2026-12-26", "/dossiers/befana-et-perchta/", "Dossier : La Befana et Perchta", "Les deux visiteuses de la nuit de l’Épiphanie, la généreuse et la terrible."],
+  ["2026-12-26", "/dossiers/objets-caches-dans-les-murs/", "Dossier : Les objets cachés dans les maisons", "La bouteille de Greenwich, la chaussure dans la cheminée et le chat derrière les briques."],
   ["2026-12-13", "/en/correspondences/", "Les correspondances, la divination, les outils et les recettes en anglais", "Le grimoire est désormais entièrement disponible en anglais."],
   ["2026-12-13", "/en/history/", "L’histoire, les figures, le glossaire et l’herbier en anglais", "Quatre mille ans d’histoire de la sorcellerie, 21 figures, 40 mots et 24 plantes et pierres, traduits pour les lecteurs anglophones."],
   ["2026-12-13", "/en/dossiers/", "Les sabbats, les rituels et les dossiers en anglais", "Les huit sabbats, les dix rituels et les huit grands dossiers (Salem, magie noire, vaudou…), traduits pour les lecteurs anglophones."],
@@ -695,7 +698,7 @@ function block(bk) {
   if (bk.cards) return `<div class="dcards">${bk.cards.map((x) => `<div class="dcard"><h3>${esc(x[0])}</h3><p class="dsub">${esc(x[1])}</p><p>${esc(x[2])}</p></div>`).join("")}</div>`;
   return "";
 }
-add({ url: "/dossiers/", page: "dossiers", title: "Dossiers : Toussaint, Salem, vaudou, magie noire, sorciers, cinéma | Le Grimoire de Minuit", desc: "Les grands dossiers du Grimoire de Minuit : la Toussaint et la nuit des morts, la sorcellerie en France, des bûchers de Lorraine aux leveurs de sorts, l’affaire des sorcières de Salem en 1692, le vaudou, l’histoire de la magie noire, la différence entre sorcière et chaman, les sorciers oubliés des procès, et les meilleurs films de sorcières.",
+add({ url: "/dossiers/", page: "dossiers", title: "Dossiers : Chasse sauvage, Salem, vaudou, magie noire, Toussaint | Le Grimoire de Minuit", desc: "Les grands dossiers du Grimoire de Minuit : la Chasse sauvage, la Befana, les objets cachés dans les maisons, la Toussaint et la nuit des morts, la sorcellerie en France, des bûchers de Lorraine aux leveurs de sorts, l’affaire des sorcières de Salem en 1692, le vaudou, l’histoire de la magie noire, la différence entre sorcière et chaman, les sorciers oubliés des procès, et les meilleurs films de sorcières.",
   body: `${crumbs([["/", "Accueil"], [null, "Dossiers"]])}<section class="chap first" style="border-bottom:0">${head("Les Dossiers", "Les grands dossiers", "Des enquêtes longues pour comprendre les affaires et les traditions qui ont façonné l’image de la sorcière.")}
 <div class="body-col dlist">${DOSSIERS.map((d) => { const im = IMG[((IMGPLACE.dossier || {})[d.slug] || [])[0]]; return `<a class="dteaser" href="/dossiers/${d.slug}/">${im ? `<img class="dimg" src="${im.src2}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async" alt="" title="${esc(im.cap)}">` : `<div class="dimg dimg-none" aria-hidden="true">${MOONICON}</div>`}<p class="label">${esc(d.kicker)}</p><h2>${esc(d.n)}</h2><p>${esc(d.dek)}</p><span class="btn small">Lire le dossier →</span></a>`; }).join("")}</div></section>` });
 for (const d of DOSSIERS) {
@@ -732,7 +735,7 @@ function blockEN(bk) {
 const DEN = DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]);
 if (DEN.length) {
   const dUrl = (d) => `/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`;
-  add({ url: "/en/dossiers/", page: "en-dossiers", lang: "en", title: "Features: the Salem witch trials, male witches, black magic, Vodou, witch movies | Le Grimoire de Minuit", desc: "Long-read features from Le Grimoire de Minuit: the Salem witch trials of 1692, the forgotten male witches, the history of black magic, Vodou, witch or shaman, witchcraft in France, All Saints' Day and the best witch movies.",
+  add({ url: "/en/dossiers/", page: "en-dossiers", lang: "en", title: "Features: the Salem witch trials, male witches, black magic, Vodou, witch movies | Le Grimoire de Minuit", desc: "Long-read features from Le Grimoire de Minuit: the Wild Hunt, La Befana, witch bottles, the Salem witch trials of 1692, the forgotten male witches, the history of black magic, Vodou, witch or shaman, witchcraft in France, All Saints' Day and the best witch movies.",
     ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/dossiers/", "Features"]], { url: "/en/dossiers/" }))],
     body: `${crumbsEN([["/en/", "Home"], [null, "Features"]])}<section class="chap first" style="border-bottom:0">${head("The Features", "The great features", "Long reads to understand the affairs and traditions that shaped the image of the witch.")}
 <div class="body-col dlist">${DEN.map((d) => { const e = DOSSIERS_EN[d.slug], im = IMG[((IMGPLACE.dossier || {})[d.slug] || [])[0]]; return `<a class="dteaser" href="${dUrl(d)}">${im ? `<img class="dimg" src="${im.src2}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async" alt="" title="${esc(capEN(((IMGPLACE.dossier || {})[d.slug] || [])[0]))}">` : `<div class="dimg dimg-none" aria-hidden="true">${MOONICON}</div>`}<p class="label">${esc(e.kicker)}</p><h2>${esc(e.n)}</h2><p>${esc(e.dek)}</p><span class="btn small">Read the feature →</span></a>`; }).join("")}</div></section>` });
@@ -959,7 +962,7 @@ for (const b of SAB) {
 }
 for (const d of DOSSIERS) {
   const im = ((IMGPLACE.dossier || {})[d.slug] || [])[0];
-  PINS.push({ key: "dossier-" + d.slug, url: `/dossiers/${d.slug}/`, prio: d.slug === "toussaint" || d.slug === "salem" ? 0 : ["magie-noire", "sorciere-ou-chaman", "sorcellerie-au-cinema", "et-les-sorciers"].includes(d.slug) ? 99 : 1, board: d.slug === "toussaint" ? "Samhain et Halloween" : "Histoire de la sorcellerie",
+  PINS.push({ key: "dossier-" + d.slug, url: `/dossiers/${d.slug}/`, prio: d.slug === "toussaint" || d.slug === "salem" ? 0 : ["magie-noire", "sorciere-ou-chaman", "sorcellerie-au-cinema", "et-les-sorciers", "chasse-sauvage", "befana-et-perchta", "objets-caches-dans-les-murs"].includes(d.slug) ? 99 : 1, board: d.slug === "toussaint" ? "Samhain et Halloween" : "Histoire de la sorcellerie",
     k: d.kicker, t: d.n, sub: clip(d.dek, 150), img: im, lt: "En bref", defs: d.facts.slice(0, 4), cta: "Lire le dossier",
     title: clip(d.title, 100), desc: clip(`${d.dek} ${d.lede}`, 480), kw: ["histoire de la sorcellerie", "sorcières", d.n.toLowerCase(), "procès en sorcellerie"] });
 }
