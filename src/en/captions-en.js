@@ -32,6 +32,7 @@ hopkins: "Frontispiece of Matthew Hopkins' The Discovery of Witches, 1647: the w
 "fig-endor": "Benjamin West, Saul and the Witch of Endor, 1777.",
 "fig-shipton": "Mother Shipton foretelling the fall of Cardinal Wolsey, woodcut from an English chapbook (1881 reprint).",
 "fig-laveau": "Portrait of a Creole woman in a tignon, traditionally said to be Marie Laveau, after a painting attributed to George Catlin.",
+"doss-chaman": "A Tungus (Evenk) shaman with his drum, engraving from Nicolaes Witsen’s book Noord en Oost Tartarye, Amsterdam, 1692.",
 "doss-vaudou": "Hector Hyppolite, Damballah La Flambeau, c. 1945–1948. Hyppolite was both a painter and a houngan, a Vodou priest.",
 "cine-melies-affiche": "Poster for the Théâtre Robert-Houdin, run by Georges Méliès, for “The Spectres and The House of the Devil”, 1896.",
 "cine-chaudron": "Georges Méliès, The Infernal Cauldron, 1903, hand-coloured frame.",
