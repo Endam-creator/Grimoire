@@ -31,6 +31,7 @@ Tout le contenu est dans `src/` :
 | `src/practice.js` | sabbats, rituels, outils, recettes, tarot, correspondances, glossaire, générateur |
 | `src/history.js` | frise historique et figures |
 | `src/sources.js` | sources |
+| `src/test.js` | test « Quelle sorcière es-tu ? » (questions et résultats, FR et EN) ; comportement dans `src/quiz.js` |
 | `src/app.js` | comportement des pages |
 | `assets/style.css` | design |
 | `build.mjs` | générateur (pages, SEO, sitemap, image de partage) |

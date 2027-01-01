@@ -31,6 +31,8 @@ vm.createContext(ctx);
 vm.runInContext(dataSrc, ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "dossiers.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "lettres.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "test.js"), "utf8"), ctx);
+const { TEST_TYPES, TEST_Q } = ctx;
 const { CHAPTERS, SPELLS, RIT, SAB, TOOLS, RECIPES, ERAS, FIGURES, GLOSS, DOSSIERS, INGREDIENTS, IMGMETA, IMGPLACE, LETTRES, ERAS: ERAS_, TAROT } = ctx;
 /* version anglaise : traductions dans src/en/*.js (mêmes identifiants que les sorts français) */
 const ENDIR = path.join(ROOT, "src", "en");
@@ -52,6 +54,7 @@ if (TOOLS_EN) ALT_FR_EN["/outils/"] = "/en/tools/";
 if (RECIPES_EN) ALT_FR_EN["/recettes/"] = "/en/recipes/";
 if (FIGURES_EN) ALT_FR_EN["/figures/"] = "/en/figures/";
 ALT_FR_EN["/livres/"] = "/en/books/";
+ALT_FR_EN["/quelle-sorciere-es-tu/"] = "/en/what-kind-of-witch-are-you/";
 if (GLOSS_EN) ALT_FR_EN["/glossaire/"] = "/en/glossary/";
 if (ING_EN) { ALT_FR_EN["/ingredients/"] = "/en/plants-and-stones/"; for (const i of INGREDIENTS) if (ING_EN[i.slug]) ALT_FR_EN[`/ingredients/${i.slug}/`] = `/en/plants-and-stones/${ING_EN[i.slug].slug}/`; }
 if (RIT_EN) { ALT_FR_EN["/rituels/"] = "/en/rituals/"; for (const r of RIT) if (RIT_EN[r.id]) ALT_FR_EN[`/rituels/${r.slug}/`] = `/en/rituals/${RIT_EN[r.id].slug}/`; }
@@ -203,7 +206,7 @@ function buildFonts(dest) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // menu en 4 familles ; [adresse, libellé, page, mis en avant, visible dans la barre du haut sur ordinateur]
 const NAVG = [
-  ["Pratiquer", [["/sorts/", "Sorts", "sorts", 0, 1], ["/rituels/", "Rituels", "rituels", 0, 1], ["/sabbats/", "Sabbats", "sabbats", 0, 1], ["/atelier/", "Atelier de sorts & sigils", "atelier"]]],
+  ["Pratiquer", [["/sorts/", "Sorts", "sorts", 0, 1], ["/rituels/", "Rituels", "rituels", 0, 1], ["/sabbats/", "Sabbats", "sabbats", 0, 1], ["/atelier/", "Atelier de sorts & sigils", "atelier"], ["/quelle-sorciere-es-tu/", "Quelle sorcière es-tu ?", "test"]]],
   ["Les savoirs", [["/divination/", "Divination & tarot", "divination", 0, 1], ["/correspondances/", "Correspondances", "correspondances"], ["/ingredients/", "Plantes & pierres", "ingredients"], ["/outils/", "Outils de la sorcière", "outils"], ["/recettes/", "Recettes", "recettes"]]],
   ["L’histoire", [["/histoire/", "Histoire", "histoire", 0, 1], ["/figures/", "Grandes figures", "figures"], ["/dossiers/", "Dossiers & enquêtes", "dossiers"], ["/glossaire/", "Glossaire", "glossaire"]]],
   ["Les livres", [["/livre-des-ombres/", "Livre des Ombres", "livre", 1, 1], ["/livres/", "Les livres", "livres", 0, 1]]],
@@ -221,7 +224,7 @@ const ANALYTICS = GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER
 const FLAG_EN = `<svg class="fl-en" width="22" height="14" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="fl-t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fl-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>`;
 const FLAG_FR = `<svg class="fl-fr" width="22" height="14" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg>`;
 const NAVG_EN = [
-  ["Practice", [["/en/spells/", "Spells", "en-spells", 1, 1], ["/en/rituals/", "Rituals", "en-rituals", 0, 1], ["/en/sabbats/", "Sabbats", "en-sabbats", 0, 1]]],
+  ["Practice", [["/en/spells/", "Spells", "en-spells", 1, 1], ["/en/rituals/", "Rituals", "en-rituals", 0, 1], ["/en/sabbats/", "Sabbats", "en-sabbats", 0, 1], ["/en/what-kind-of-witch-are-you/", "What kind of witch are you?", "en-test"]]],
   ["Knowledge", [["/en/divination/", "Divination & tarot", "en-divination", 0, 1], ["/en/correspondences/", "Correspondences", "en-correspondences"], ["/en/plants-and-stones/", "Plants & stones", "en-ingredients"], ["/en/tools/", "The witch’s tools", "en-tools"], ["/en/recipes/", "Recipes", "en-recipes"]]],
   ["History", [["/en/history/", "History", "en-history", 0, 1], ["/en/figures/", "Famous figures", "en-figures"], ["/en/dossiers/", "Features & investigations", "en-dossiers"], ["/en/glossary/", "Glossary", "en-glossary"]]],
   ["Books", [["/en/books/", "Books", "en-books", 0, 1]]],
@@ -335,6 +338,7 @@ ${lang === "en" ? footerEN() : footer()}
 ${ANALYTICS}
 ${APPPAGES.has(page) ? `<script defer src="/assets/data.js?v=${VER}"></script>
 <script defer src="/assets/app.js?v=${VER}"></script>
+` : ""}${/^(en-)?test$/.test(page) ? `<script defer src="/assets/quiz.js?v=${VER}"></script>
 ` : ""}<script defer src="/assets/ui.js?v=${VER}"></script>
 </body>
 </html>`;
@@ -362,6 +366,7 @@ const add = (p) => pages.push(p);
 
 // Fil des nouveautés : ajoute une ligne en haut à chaque mise à jour du site (la plus récente en premier).
 const NEWS = [
+  ["2027-01-01", "/quelle-sorciere-es-tu/", "Test : Quelle sorcière es-tu ?", "Neuf questions, six sorcières, et une lecture à deux avec ta mère, ta fille ou une amie."],
   ["2026-12-26", "/dossiers/chasse-sauvage/", "Dossier : La Chasse sauvage", "L’armée des morts des Douze Nuits, et pourquoi il ne fallait pas laisser son linge dehors."],
   ["2026-12-26", "/dossiers/befana-et-perchta/", "Dossier : La Befana et Perchta", "Les deux visiteuses de la nuit de l’Épiphanie, la généreuse et la terrible."],
   ["2026-12-26", "/dossiers/objets-caches-dans-les-murs/", "Dossier : Les objets cachés dans les maisons", "La bouteille de Greenwich, la chaussure dans la cheminée et le chat derrière les briques."],
@@ -409,6 +414,7 @@ add({ url: "/", page: "home", title: "Le Grimoire de Minuit — sorts, rituels e
 ${NL()}
 <section class="chap" style="border-bottom:0"><div class="chap-head"><p class="chap-num">Explorer</p><div><h2>Tout le grimoire</h2></div></div>
 <div class="body-col"><div class="explore">
+<a href="/quelle-sorciere-es-tu/"><b>Quelle sorcière es-tu ?</b><span>Le test du grimoire, seul ou à deux</span></a>
 <a href="/atelier/"><b>L’atelier</b><span>Générateur de sorts et forge à sigils</span></a>
 <a href="/rituels/"><b>Les rituels</b><span>Cercle, autel, dédicace, esbat…</span></a>
 <a href="/sabbats/"><b>Les sabbats</b><span>La roue de l’année et ses huit fêtes</span></a>
@@ -535,6 +541,7 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 <div class="body-col"><div class="linkgrid">${DOSSIERS.filter((d) => DOSSIERS_EN[d.slug]).map((d) => { const e = DOSSIERS_EN[d.slug]; return `<a class="lcard" href="/en/dossiers/${e.slug}/"><b>${esc(e.n)}</b><span>${esc(clip(e.dek, 110))}</span><em>${esc(e.kicker.replace(/^Feature · /, ""))}</em></a>`; }).join("")}</div></div></section>
 <section class="chap" style="border-bottom:0"><div class="chap-head"><p class="chap-num">Explore</p><div><h2>The whole grimoire</h2></div></div>
 <div class="body-col"><div class="explore">
+<a href="/en/what-kind-of-witch-are-you/"><b>What kind of witch are you?</b><span>The grimoire’s quiz, alone or in pairs</span></a>
 <a href="/en/rituals/"><b>The rituals</b><span>Circle, altar, dedication, esbat…</span></a>
 <a href="/en/sabbats/"><b>The sabbats</b><span>The Wheel of the Year and its eight festivals</span></a>
 <a href="/en/divination/"><b>Divination</b><span>Tarot, flame, wax and tea leaves</span></a>
@@ -903,9 +910,59 @@ if (TALLY) add({ url: "/contact/", page: "contact", title: "Une idée pour le gr
 add({ url: "/404.html", page: "404", title: "Page introuvable | Le Grimoire de Minuit", desc: "Cette page s’est évaporée comme une fumée d’encens.", noindex: true,
   body: `<section class="lost"><p class="label">Erreur 404</p><h1>Cette page s’est évaporée</h1><p>Comme une fumée d’encens, la page que tu cherches a disparu. Le sort a peut-être été déplacé dans un autre chapitre.</p><div class="hero-links" style="justify-content:center"><a class="btn" href="/">Retour à l’accueil</a><a class="btn ghost" href="/sorts/">Tous les sorts</a></div></section>` });
 
+/* ---------- test « Quelle sorcière es-tu ? » (textes dans src/test.js, comportement dans src/quiz.js) ---------- */
+const TSVG = (t) => `<svg viewBox="0 0 100 100" aria-hidden="true">${t.svg}</svg>`;
+const TUI = {
+  fr: { question: "Question", back: "← Revenir", youare: "Tu es", force: "Ta force", ombre: "Ton ombre", moment: "Ton moment", ing: "Ton ingrédient", fig: "Ta figure", figurl: "/figures/", spells: "Trois sorts pour toi",
+    duolab: "Votre grimoire à deux", and: ", ", same: "Vous avez la même magie et vous vous comprenez sans parler. Reste à écouter ce que l’autre ne dit pas.", duoq: "Une question à vous poser ce soir :", duodo: "À faire ensemble :",
+    duot: "Et elle, quelle sorcière est-elle ?", duop: "Envoie le test à ta mère, ta fille, ta grand-mère ou une amie. À la fin, elle découvrira ce que vos deux magies donnent ensemble, avec une question à vous poser.",
+    invite: "Inviter quelqu’un", card: "Image à partager", again: "Recommencer", copied: "Lien copié", copyask: "Copie ce lien :", title: "Quelle sorcière es-tu ?", msg: "Mon résultat : %. Et toi, quelle sorcière es-tu ?", invited: "% t’envoie ce test." },
+  en: { question: "Question", back: "← Back", youare: "You are", force: "Your strength", ombre: "Your shadow", moment: "Your moment", ing: "Your ingredient", fig: "Your figure", figurl: "/en/figures/", spells: "Three spells for you",
+    duolab: "Your grimoire for two", and: ", ", same: "You share the same magic and understand each other without speaking. Now listen for what the other leaves unsaid.", duoq: "A question to ask each other tonight:", duodo: "To do together:",
+    duot: "And what kind of witch is she?", duop: "Send the quiz to your mother, your daughter, your grandmother or a friend. At the end, she will see what your two kinds of magic make together, with a question to ask each other.",
+    invite: "Invite someone", card: "Image to share", again: "Start again", copied: "Link copied", copyask: "Copy this link:", title: "What kind of witch are you?", msg: "My result: %. What kind of witch are you?", invited: "% has sent you this quiz." },
+};
+function testData(lang) {
+  const en = lang === "en", sp = (id) => { const s = SPELLS.find((x) => x.id === id); if (!s) throw new Error("test : sort inconnu " + id); const e = enOf(s); return en ? [e.n, enSpellUrl(s), e.sub] : [s.n, `/sorts/${s.slug}/`, s.sub]; };
+  const types = Object.fromEntries(Object.entries(TEST_TYPES).map(([k, t]) => { const i = INGREDIENTS.find((x) => x.slug === t.ing), e = ING_EN[t.ing]; if (!i || !e) throw new Error("test : ingrédient inconnu " + t.ing);
+    return [k, { key: t.key, svg: TSVG(t), ...t[lang], spells: t.spells.map(sp), duo: sp(t.duoSpell), ing: en ? [e.n, `/en/plants-and-stones/${e.slug}/`] : [i.n, `/ingredients/${i.slug}/`], card: `/assets/test/${lang}-${t.key}.jpg` }]; }));
+  return JSON.stringify({ lang, ui: TUI[lang], q: TEST_Q[lang], types }).replace(/</g, "\\u003c");
+}
+const testList = (lang) => `<div class="linkgrid wt">${Object.values(TEST_TYPES).map((t) => `<div class="lcard">${TSVG(t)}<b>${esc(t[lang].n)}</b><span>${esc(t[lang].dek)}</span></div>`).join("")}</div>`;
+add({ url: "/quelle-sorciere-es-tu/", page: "test", id: "quelle-sorciere-es-tu", title: "Quelle sorcière es-tu ? Le test | Le Grimoire de Minuit", desc: "Lune, herbes, flamme, miroir, encre ou seuil : neuf questions pour découvrir quelle sorcière tu es, avec trois sorts pour toi et une lecture à deux à partager.",
+  ogx: { k: "Le test du grimoire", t: "Quelle sorcière es-tu ?", sub: "Neuf questions, six sorcières. Seul ou à deux.", meta: ["Lune", "Herbes", "Flamme", "Miroir", "Encre", "Seuil"] },
+  ld: [crumbsLD(Object.assign([["/", "Accueil"], ["/quelle-sorciere-es-tu/", "Quelle sorcière es-tu ?"]], { url: "/quelle-sorciere-es-tu/" }))],
+  body: `${crumbs([["/", "Accueil"], [null, "Quelle sorcière es-tu ?"]])}<section class="chap first" style="border-bottom:0">${head("Le Test", "Quelle sorcière es-tu ?", "Chaque famille a sa sorcière, et elle ne ressemble pas toujours à celle qu’on croit. Réponds sans trop réfléchir.")}
+<div class="body-col"><div class="qz" id="qz"><p class="label">Neuf questions · deux minutes</p><h2>Ouvre la première page</h2><p>Fais le test, puis envoie-le à ta mère, ta fille ou une amie : vous saurez ce que vos deux magies donnent ensemble.</p><div class="cta-line"><button type="button" class="btn" data-start>Commencer</button></div></div>
+<script type="application/json" id="qz-data">${testData("fr")}</script>
+<p class="ask">Un jeu, pour le plaisir. Tes réponses restent sur ton appareil. Le site compte seulement combien de fois chaque résultat sort.</p>
+<h2 class="sub" style="font-size:30px;margin:56px 0 18px">Les six sorcières du grimoire</h2>${testList("fr")}
+${AD_LIVRE("Chaque sorcière tient son Livre des Ombres")}</div>${NL()}</section>` });
+add({ url: "/en/what-kind-of-witch-are-you/", page: "en-test", lang: "en", id: "what-kind-of-witch-are-you", title: "What Kind of Witch Are You? The Quiz | Le Grimoire de Minuit", desc: "Moon, herbs, flame, mirror, ink or threshold: nine questions to find out what kind of witch you are, with three spells for you and a reading for two to share.",
+  ogx: { k: "The grimoire’s quiz", t: "What kind of witch are you?", sub: "Nine questions, six witches. Alone or in pairs.", meta: ["Moon", "Herbs", "Flame", "Mirror", "Ink", "Threshold"] },
+  ld: [crumbsLD(Object.assign([["/en/", "Home"], ["/en/what-kind-of-witch-are-you/", "What kind of witch are you?"]], { url: "/en/what-kind-of-witch-are-you/" }))],
+  body: `${crumbsEN([["/en/", "Home"], [null, "What kind of witch are you?"]])}<section class="chap first" style="border-bottom:0">${head("The Quiz", "What kind of witch are you?", "Every family has its witch, and she is not always the one you think. Answer without thinking too long.")}
+<div class="body-col"><div class="qz" id="qz"><p class="label">Nine questions · two minutes</p><h2>Open the first page</h2><p>Take the quiz, then send it to your mother, your daughter or a friend: you will find out what your two kinds of magic make together.</p><div class="cta-line"><button type="button" class="btn" data-start>Begin</button></div></div>
+<script type="application/json" id="qz-data">${testData("en")}</script>
+<p class="ask">A game, just for fun. Your answers stay on your device; the site only counts how often each result comes up.</p>
+<h2 class="sub" style="font-size:30px;margin:56px 0 18px">The six witches of the grimoire</h2>${testList("en")}
+${AD_BOS_EN("Every witch keeps her own Book of Shadows")}</div></section>` });
+/* image verticale du résultat (1080 × 1920), pour les stories et TikTok */
+function testCardHTML(t, lang, fontsCss) {
+  const x = t[lang], en = lang === "en";
+  return `<html><head><base href="http://localhost:4173/"><meta charset="utf-8"><style>${fontsCss}
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;background:#15121d;background-image:radial-gradient(ellipse 80% 40% at 50% 28%,rgba(217,169,91,.20),transparent 65%);color:#e9e0cc;font-family:Spectral,Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 110px}
+.fr{position:absolute;inset:44px;border:2px solid rgba(217,169,91,.35)}svg.e{width:400px;height:400px;fill:none;stroke:#d9a95b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 50px rgba(217,169,91,.35))}
+.k{font-family:'IBM Plex Mono',monospace;font-size:32px;letter-spacing:.16em;text-transform:uppercase;color:#d9a95b;margin-top:60px}h1{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;font-size:112px;line-height:1.02;margin:22px 0 0;text-wrap:balance}
+.d{font-family:'IM Fell English',Georgia,serif;font-style:italic;font-size:50px;line-height:1.25;color:#cbbfa6;margin:30px 0 0;text-wrap:balance}.f{font-size:42px;line-height:1.4;margin:56px 0 0;padding-top:48px;border-top:1px solid #3a3249;text-wrap:balance}
+.q{font-family:'IM Fell English SC',Georgia,serif;font-size:54px;color:#d9a95b;margin:80px 0 0}.u{font-family:'IBM Plex Mono',monospace;font-size:31px;color:#b6ab97;margin:16px 0 0}</style></head><body><div class="fr"></div>
+<svg class="e" viewBox="0 0 100 100">${t.svg}</svg><p class="k">${en ? "I am" : "Je suis"}</p><h1>${esc(x.n)}</h1><p class="d">${esc(x.dek)}</p><p class="f">${esc(x.force)}</p><p class="q">${en ? "And you?" : "Et toi ?"}</p><p class="u">grimoire.endam-digital.com</p></body></html>`;
+}
+
 /* ---------- images de partage par page ---------- */
 const STARS = (n) => "★".repeat(n) + "☆".repeat(Math.max(0, 3 - n));
 function ogOf(p) {
+  if (p.ogx) return p.ogx;
   if (p.page === "sort") { const s = SPELLS.find((x) => x.id === p.id); return { k: "Sort · " + CH[s.ch].n, t: s.n, sub: s.sub, meta: ["Lune : " + s.moon.toLowerCase(), s.dur, "Niveau " + s.lvl + "/3"] }; }
   if (p.page === "rituel") { const r = RIT.find((x) => x.id === p.id); return { k: "Rituel pas à pas", t: r.n, sub: clip(r.intro, 95), meta: [r.dur, r.moon, r.lvl] }; }
   if (p.page === "sabbat") { const b = SAB.find((x) => x.id === p.id); return { k: "Sabbat · la roue de l’année", t: b.n, sub: b.when, meta: [], img: IMGPLACE[b.id] }; }
@@ -998,9 +1055,10 @@ dl{margin:0;display:grid;gap:14px}dl div{display:grid;grid-template-columns:200p
 /* ---------- écriture ---------- */
 rm(RAW); rm(OUT); mk(RAW);
 const appSrc = fs.readFileSync(path.join(ROOT, "src/app.js"), "utf8");
+const quizSrc = fs.readFileSync(path.join(ROOT, "src/quiz.js"), "utf8");
 const uiSrc = fs.readFileSync(path.join(ROOT, "src/ui.js"), "utf8");
 const styleSrc = fs.readFileSync(path.join(ROOT, "assets/style.css"), "utf8");
-VER = crypto.createHash("md5").update(dataSrc + appSrc + uiSrc + styleSrc + JSON.stringify(TAROTIMG)).digest("hex").slice(0, 8);
+VER = crypto.createHash("md5").update(dataSrc + appSrc + uiSrc + quizSrc + styleSrc + JSON.stringify(TAROTIMG)).digest("hex").slice(0, 8);
 buildFonts(RAW);
 await writeImages(RAW);
 await writeTarot(RAW);
@@ -1008,6 +1066,7 @@ await writeBooks(RAW);
 write(path.join(RAW, "assets/data.js"), dataSrc + "\nwindow.IMG=" + JSON.stringify(IMGPUB) + ";\nwindow.INGLINK=" + JSON.stringify(Object.fromEntries(INGREDIENTS.map((i) => [nrm(i.n), i.slug]))) + ";\nwindow.TAROTIMG=" + JSON.stringify(TAROTIMG) + ";");
 write(path.join(RAW, "assets/app.js"), appSrc);
 write(path.join(RAW, "assets/ui.js"), uiSrc);
+write(path.join(RAW, "assets/quiz.js"), quizSrc);
 /* index de recherche : une entrée par page ou élément */
 const SX = [];
 const sx = (u, k, t, d, extra = "") => SX.push({ u, k, t, d: clip(String(d), 110), x: nrm([t, d, extra].join(" ")).replace(/\s+/g, " ") });
@@ -1022,6 +1081,7 @@ for (const g of GLOSS) sx("/glossaire/", "Glossaire", g[0], g[1]);
 for (const r of RECIPES) sx("/recettes/", "Recette", r.n, r.u, r.ing);
 for (const t of TOOLS) sx("/outils/", "Outil", t.n, t.t);
 for (const c of TAROT) sx("/divination/", "Tarot", c[1], c[2]);
+{ const t = pages.find((p) => p.page === "test"); sx(t.url, "Test", "Quelle sorcière es-tu ?", t.desc, "quiz " + Object.values(TEST_TYPES).map((x) => x.fr.n).join(" ")); }
 for (const l of LETTRES) sx(`/lettre/#${l.slug}`, "Lettre du samedi", l.sujet, l.corps[0]);
 for (const p of pages) if (!p.noindex && !p.id && p.url !== "/" && !SX.some((e) => e.u === p.url)) sx(p.url, "Page", p.title.split(" | ")[0], p.desc);
 write(path.join(RAW, "assets/search.json"), JSON.stringify(SX));
@@ -1041,7 +1101,7 @@ for (const c of TAROT_EN) sxe("/en/divination/", "Tarot", c[1], c[2]);
 write(path.join(RAW, "assets/search-en.json"), JSON.stringify(SXE));
 write(path.join(RAW, "assets/style.css"), styleSrc);
 const esb = require("esbuild");
-for (const f of ["assets/app.js", "assets/data.js", "assets/ui.js", "assets/style.css"]) { const p = path.join(RAW, f); const r = await esb.transform(fs.readFileSync(p, "utf8"), { loader: f.endsWith(".css") ? "css" : "js", minify: true, charset: "utf8" }); fs.writeFileSync(p, r.code); }
+for (const f of ["assets/app.js", "assets/data.js", "assets/ui.js", "assets/quiz.js", "assets/style.css"]) { const p = path.join(RAW, f); const r = await esb.transform(fs.readFileSync(p, "utf8"), { loader: f.endsWith(".css") ? "css" : "js", minify: true, charset: "utf8" }); fs.writeFileSync(p, r.code); }
 for (const p of pages) {
   let html = shell(p);
   if (p.noindex) html = html.replace("<link rel=\"canonical\"", '<meta name="robots" content="noindex">\n<link rel="canonical"');
@@ -1102,6 +1162,13 @@ for (const o of PINS) {
   await og.evaluate(() => document.fonts.ready);
   if (await og.evaluate(() => { const m = document.querySelector(".main"); return m.scrollHeight > m.clientHeight + 2; })) console.log("épingle trop longue : " + o.key);
   await og.screenshot({ path: path.join(OUT, `assets/pins/${o.key}.jpg`), type: "jpeg", quality: 82 });
+}
+mk(path.join(OUT, "assets/test"));
+await og.setViewportSize({ width: 1080, height: 1920 });
+for (const t of Object.values(TEST_TYPES)) for (const lang of ["fr", "en"]) {
+  await og.setContent(testCardHTML(t, lang, fontsCss), { waitUntil: "load" });
+  await og.evaluate(() => document.fonts.ready);
+  await og.screenshot({ path: path.join(OUT, `assets/test/${lang}-${t.key}.jpg`), type: "jpeg", quality: 86 });
 }
 await og.setViewportSize({ width: 1200, height: 630 });
 for (const p of pages.filter((x) => x.og)) {

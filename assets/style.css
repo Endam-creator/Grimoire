@@ -801,3 +801,28 @@ html,body{overflow-x:clip}
   .bk-sticky-pad{display:block;height:72px}
 }
 .bk-spreads figure:nth-child(3):last-child{grid-column:1/-1;width:min(100%,760px);justify-self:center}
+
+/* test « Quelle sorcière es-tu ? » */
+.qz{max-width:760px;border:1px solid rgba(217,169,91,.45);border-radius:4px;background:radial-gradient(ellipse at 50% 0%,rgba(217,169,91,.10),transparent 60%),var(--ink-2);padding:34px;scroll-margin-top:84px}
+.qz h2{font-size:clamp(28px,4.4vw,42px);outline:none}
+.qz h3{font-size:26px;margin:34px 0 14px}
+.qz>p:not(.label):not(.qz-t){color:var(--bone-dim);margin-top:12px}
+.qz .qz-inv{color:var(--gold)!important;font-family:var(--fell);font-style:italic;font-size:20px;margin:0 0 20px!important}
+.qz-bar{height:2px;background:var(--line);margin-bottom:20px}.qz-bar i{display:block;height:2px;background:var(--gold);transition:width .3s}
+.qz-top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.qz-back{background:none;border:0;color:var(--bone-dim);font-family:var(--mono);font-size:12px;cursor:pointer;padding:12px 0 12px 12px}
+.qz-opts{display:grid;gap:10px;margin-top:22px}
+.qz-opts button{text-align:left;font-family:var(--body);font-size:18px;line-height:1.35;color:var(--bone);background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:16px 18px;min-height:56px;cursor:pointer}
+.qz-opts button[aria-pressed=true],.qz-opts button:focus-visible{border-color:var(--gold)}
+@media (hover:hover){.qz-opts button:hover{border-color:var(--gold)}}
+.qz-res{text-align:center}
+.qz svg,.wt svg{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.qz-emb svg{width:132px;height:132px;filter:drop-shadow(0 0 30px rgba(217,169,91,.3))}
+.qz-res .label{margin-top:14px}.qz-res h2{margin-top:6px}
+.qz-dek{font-family:var(--fell);font-style:italic;font-size:22px;color:var(--gold);margin-top:8px}
+.qz-t{margin-top:26px;font-size:18px}
+.qz-duo{margin-top:26px;padding:20px 22px;background:var(--parch);color:var(--sepia);border-radius:3px}.qz-duo p+p{margin-top:8px}.qz-duo .label{color:var(--redink)}.qz-duo a{color:var(--redink)}
+.qz-dl{margin:26px 0 0;display:grid;gap:12px}.qz-dl div{display:grid;grid-template-columns:150px 1fr;gap:16px;border-top:1px dashed var(--line);padding-top:12px}.qz-dl dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-top:5px}.qz-dl dd{margin:0}
+.qz-share{margin-top:34px;border-top:1px solid var(--line)}.qz-share p{color:var(--bone-dim)}
+.wt svg{width:54px;height:54px;display:block;margin-bottom:10px}
+@media (max-width:560px){.qz{padding:24px 18px}.qz-dl div{grid-template-columns:1fr;gap:2px}.qz-share .btn{width:100%;text-align:center}}
