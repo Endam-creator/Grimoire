@@ -54,6 +54,7 @@ if (TOOLS_EN) ALT_FR_EN["/outils/"] = "/en/tools/";
 if (RECIPES_EN) ALT_FR_EN["/recettes/"] = "/en/recipes/";
 if (FIGURES_EN) ALT_FR_EN["/figures/"] = "/en/figures/";
 ALT_FR_EN["/livres/"] = "/en/books/";
+ALT_FR_EN["/nouveautes/"] = "/en/whats-new/";
 ALT_FR_EN["/quelle-sorciere-es-tu/"] = "/en/what-kind-of-witch-are-you/";
 if (GLOSS_EN) ALT_FR_EN["/glossaire/"] = "/en/glossary/";
 if (ING_EN) { ALT_FR_EN["/ingredients/"] = "/en/plants-and-stones/"; for (const i of INGREDIENTS) if (ING_EN[i.slug]) ALT_FR_EN[`/ingredients/${i.slug}/`] = `/en/plants-and-stones/${ING_EN[i.slug].slug}/`; }
@@ -275,7 +276,7 @@ function footerEN() {
 <div><a class="brand" href="/en/">${MOONICON}<span>Le Grimoire de Minuit</span></a>${SOCIALHTML}<p>An online grimoire of witchcraft: spells, rituals and traditions from European folk magic, with their history. Written in French, translated into English. For cultural purposes. A project by <a href="https://endam-digital.com" style="color:var(--gold)">Endam Digital</a>.</p></div>
 ${col("The grimoire", [["/en/spells/", "All spells"], ["/en/rituals/", "Rituals"], ["/en/sabbats/", "The Wheel of the Year"], ["/en/dossiers/", "Features"], ...DOSSIERS.filter((d) => ["chasse-sauvage", "salem", "objets-caches-dans-les-murs"].includes(d.slug) && DOSSIERS_EN[d.slug]).map((d) => [`/en/dossiers/${DOSSIERS_EN[d.slug].slug}/`, DOSSIERS_EN[d.slug].n])])}
 ${col("Spells by chapter", Object.values(CHAPTERS_EN).map((c) => [`/en/spells/#${c.slug}`, c.n]))}
-${col("Knowledge", [["/en/history/", "History of witchcraft"], ["/en/figures/", "Famous witches"], ["/en/plants-and-stones/", "Plants & stones"], ["/en/correspondences/", "Correspondences"], ["/en/divination/", "Divination & tarot"], ["/en/tools/", "The witch's tools"], ["/en/recipes/", "Recipes"], ["/en/glossary/", "Glossary"]])}
+${col("Knowledge", [["/en/history/", "History of witchcraft"], ["/en/figures/", "Famous witches"], ["/en/plants-and-stones/", "Plants & stones"], ["/en/correspondences/", "Correspondences"], ["/en/divination/", "Divination & tarot"], ["/en/tools/", "The witch's tools"], ["/en/recipes/", "Recipes"], ["/en/glossary/", "Glossary"], ["/en/whats-new/", "What’s new"]])}
 ${col("The book", [["/en/books/", "Book of Shadows (Amazon)"], [AMZC("B0HWCXXNBZ"), "Paperback · $24.99"], [AMZC("B0HW2DGT8Y"), "Kindle ebook · $7.99"]])}
 ${col("En français", [["/", "Le Grimoire de Minuit"], ["/livres/", "The books (in French)"], ["/mentions-legales/", "Legal notice (FR)"]])}
 </footer>`;
@@ -365,15 +366,25 @@ const pages = [];
 const add = (p) => pages.push(p);
 
 // Fil des nouveautés : ajoute une ligne en haut à chaque mise à jour du site (la plus récente en premier).
+// [date, adresse, titre, texte, version anglaise [adresse, titre, texte]]. La version anglaise est obligatoire depuis
+// l'ouverture du site anglais (12 décembre 2026) ; mettre null si la nouveauté ne concerne que la version française.
 const NEWS = [
-  ["2027-01-01", "/quelle-sorciere-es-tu/", "Test : Quelle sorcière es-tu ?", "Neuf questions, six sorcières, et une lecture à deux avec ta mère, ta fille ou une amie."],
-  ["2026-12-26", "/dossiers/chasse-sauvage/", "Dossier : La Chasse sauvage", "L’armée des morts des Douze Nuits, et pourquoi il ne fallait pas laisser son linge dehors."],
-  ["2026-12-26", "/dossiers/befana-et-perchta/", "Dossier : La Befana et Perchta", "Les deux visiteuses de la nuit de l’Épiphanie, la généreuse et la terrible."],
-  ["2026-12-26", "/dossiers/objets-caches-dans-les-murs/", "Dossier : Les objets cachés dans les maisons", "La bouteille de Greenwich, la chaussure dans la cheminée et le chat derrière les briques."],
-  ["2026-12-13", "/en/correspondences/", "Les correspondances, la divination, les outils et les recettes en anglais", "Le grimoire est désormais entièrement disponible en anglais."],
-  ["2026-12-13", "/en/history/", "L’histoire, les figures, le glossaire et l’herbier en anglais", "Quatre mille ans d’histoire de la sorcellerie, 21 figures, 40 mots et 24 plantes et pierres, traduits pour les lecteurs anglophones."],
-  ["2026-12-13", "/en/dossiers/", "Les sabbats, les rituels et les dossiers en anglais", "Les huit sabbats, les dix rituels et les huit grands dossiers (Salem, magie noire, vaudou…), traduits pour les lecteurs anglophones."],
-  ["2026-12-12", "/en/", "Le Grimoire de Minuit en anglais", "Les 57 sorts traduits en anglais, avec leur propre page : le grimoire s’ouvre aux lecteurs anglophones."],
+  ["2027-01-01", "/quelle-sorciere-es-tu/", "Test : Quelle sorcière es-tu ?", "Neuf questions, six sorcières, et une lecture à deux avec ta mère, ta fille ou une amie.",
+    ["/en/what-kind-of-witch-are-you/", "Quiz: What kind of witch are you?", "Nine questions, six witches, and a reading for two with your mother, your daughter or a friend."]],
+  ["2026-12-26", "/dossiers/chasse-sauvage/", "Dossier : La Chasse sauvage", "L’armée des morts des Douze Nuits, et pourquoi il ne fallait pas laisser son linge dehors.",
+    ["/en/dossiers/wild-hunt-twelve-nights/", "Feature: The Wild Hunt", "The army of the dead that rides the Twelve Nights, and why no one left their washing out."]],
+  ["2026-12-26", "/dossiers/befana-et-perchta/", "Dossier : La Befana et Perchta", "Les deux visiteuses de la nuit de l’Épiphanie, la généreuse et la terrible.",
+    ["/en/dossiers/befana-and-perchta/", "Feature: La Befana and Perchta", "The two visitors of Epiphany night, one generous, the other terrible."]],
+  ["2026-12-26", "/dossiers/objets-caches-dans-les-murs/", "Dossier : Les objets cachés dans les maisons", "La bouteille de Greenwich, la chaussure dans la cheminée et le chat derrière les briques.",
+    ["/en/dossiers/witch-bottles-and-concealed-objects/", "Feature: Hidden in Old Houses", "The Greenwich witch bottle, the shoe up the chimney and the cat behind the bricks."]],
+  ["2026-12-13", "/en/correspondences/", "Les correspondances, la divination, les outils et les recettes en anglais", "Le grimoire est désormais entièrement disponible en anglais.",
+    ["/en/correspondences/", "Correspondences, divination, tools and recipes", "Days, colours, stones and moons, the tarot, the witch’s tools and the recipes join the English grimoire."]],
+  ["2026-12-13", "/en/history/", "L’histoire, les figures, le glossaire et l’herbier en anglais", "Quatre mille ans d’histoire de la sorcellerie, 21 figures, 40 mots et 24 plantes et pierres, traduits pour les lecteurs anglophones.",
+    ["/en/history/", "History, famous figures, glossary, plants and stones", "Four thousand years of witchcraft history, 21 figures, 40 words, and 24 plants and stones."]],
+  ["2026-12-13", "/en/dossiers/", "Les sabbats, les rituels et les dossiers en anglais", "Les huit sabbats, les dix rituels et les huit grands dossiers (Salem, magie noire, vaudou…), traduits pour les lecteurs anglophones.",
+    ["/en/dossiers/", "Sabbats, rituals and features", "The eight sabbats, ten rituals and eight long reads: Salem, black magic, Vodou…"]],
+  ["2026-12-12", "/en/", "Le Grimoire de Minuit en anglais", "Les 57 sorts traduits en anglais, avec leur propre page : le grimoire s’ouvre aux lecteurs anglophones.",
+    ["/en/", "The grimoire opens in English", "All 57 spells translated by hand, each with its own page."]],
   ["2026-11-25", "/livres/", "Le Livre des Ombres et le Calendrier lunaire 2027 en vrais livres", "L’édition illustrée du grimoire (194 pages) et le calendrier des lunes et des sabbats de 2027, sur Amazon."],
   ["2026-10-28", "/dossiers/salem/#serie", "La série « Salem » : vrai ou faux ?", "Mary Sibley, John Alden, les Mather, Tituba : ce que la série invente et ce qui est vrai."],
   ["2026-10-05", "/dossiers/et-les-sorciers/", "Dossier : Et les sorciers ?", "Pourquoi la sorcellerie a un visage de femme, et les milliers d’hommes oubliés des procès."],
@@ -387,6 +398,13 @@ const NEWS = [
 ];
 const NEWS_DATE = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 const newsList = (items) => `<ol class="news">${items.map(([d, u, t, x]) => `<li><time datetime="${d}">${NEWS_DATE(d)}</time><a href="${u}"><b>${t}</b><span>${x}</span></a></li>`).join("")}</ol>`;
+// nouveautés propres à la version anglaise
+const NEWS_EN_ONLY = [
+  ["2026-12-16", "/en/books/", "The Book of Shadows, as a real book", "The illustrated edition of the grimoire, 194 pages in English, in paperback and on Kindle."],
+];
+const NEWS_EN = [...NEWS.filter((n) => n[4]).map((n) => [n[0], ...n[4]]), ...NEWS_EN_ONLY].sort((a, b) => b[0].localeCompare(a[0]));
+const NEWS_DATE_EN = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const newsListEN = (items) => newsList(items).replace(/(<time datetime="([^"]+)">)[^<]*/g, (m, t, d) => t + NEWS_DATE_EN(d));
 
 add({ url: "/", page: "home", title: "Le Grimoire de Minuit — sorts, rituels et Livre des Ombres", desc: `Grimoire de sorcellerie en français : ${SPELLS.length} sorts détaillés, ${RIT.length} rituels, les 8 sabbats, la lune du jour, le tarot, les correspondances et l’histoire des sorcières.`,
   ld: [
@@ -532,6 +550,8 @@ add({ url: "/en/", page: "en-home", lang: "en", title: "Le Grimoire de Minuit �
 <p class="moon-name" id="moon-name"></p><p class="moon-meta" id="moon-meta"></p><p class="moon-advice" id="moon-advice"></p><div class="tonight" id="tonight" aria-label="Spells for tonight"></div></aside>
 </section>
 <script>window.ENHOME=${ENHOME()}</script>
+<section class="chap news-wrap"><div class="chap-head"><p class="chap-num">New</p><div><h2>Latest updates</h2></div></div>
+<div class="body-col">${newsListEN(NEWS_EN.slice(0, 4))}<div class="cta-line"><a class="btn ghost small" href="/en/whats-new/">See everything new</a></div></div></section>
 <section class="chap"><div class="chap-head"><p class="chap-num">The Book</p><div><h2>Thirteen chapters of spells</h2><p>Every spell has its own page: the right moment, the ingredients, the ritual step by step, the incantation, the variations and its history.</p></div></div>
 <div class="body-col"><div class="chapcards">${CHAPTERS.map((c) => { const ce = CHAPTERS_EN[c.id], n = SPELLS.filter((x) => x.ch === c.id).length, im = chImgH(c.id, "chthumb"); return `<a class="chapcard${im ? " hasimg" : ""}" href="/en/spells/#${ce.slug}">${im}<i style="background:${c.c}">${c.r}</i><span><b>${esc(ce.n)}</b><span>${n} spells</span></span></a>`; }).join("")}</div><div class="cta-line"><a class="btn" href="/en/spells/">Browse all ${SPELLS.length} spells</a></div>${AD_BOS_EN("The whole grimoire, in a real Book of Shadows")}</div></section>
 <section class="chap"><div class="body-col" style="margin-left:0"><div class="sabteaser" id="sabteaser"></div></div></section>
@@ -876,6 +896,9 @@ ${i.recipes.length ? `<h2 class="sub" style="font-size:30px;margin:48px 0 18px">
 add({ url: "/nouveautes/", page: "nouveautes", title: "Nouveautés du grimoire | Le Grimoire de Minuit", desc: "Toutes les mises à jour du Grimoire de Minuit : nouveaux dossiers, sorts, rituels et pages, de la plus récente à la plus ancienne.",
   body: `${crumbs([["/", "Accueil"], [null, "Nouveautés"]])}<section class="chap first" style="border-bottom:0">${head("Nouveau", "Les nouveautés du grimoire", "Chaque ajout au site, du plus récent au plus ancien.")}
 <div class="body-col">${newsList(NEWS)}</div></section>` });
+add({ url: "/en/whats-new/", page: "en-news", lang: "en", title: "What's new in the grimoire | Le Grimoire de Minuit", desc: "Every update to the English edition of Le Grimoire de Minuit: new features, spells, rituals and pages, newest first.",
+  body: `${crumbsEN([["/en/", "Home"], [null, "What’s new"]])}<section class="chap first" style="border-bottom:0">${head("New", "What’s new in the grimoire", "Every addition to the English edition, newest first.")}
+<div class="body-col">${newsListEN(NEWS_EN)}</div></section>` });
 
 add({ url: "/mentions-legales/", page: "legal", title: "Mentions légales | Le Grimoire de Minuit", desc: "Mentions légales, hébergement, statistiques et données personnelles du site Le Grimoire de Minuit.",
   body: `${crumbs([["/", "Accueil"], [null, "Mentions légales"]])}<section class="chap first" style="border-bottom:0">${head("Mentions", "Mentions légales", "")}
@@ -1216,9 +1239,11 @@ write(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<u
 rm(RAW);
 console.log(`${pages.length} pages générées dans docs/`);
 /* Garde-fou bilingue : toute page française doit avoir sa version anglaise (ALT_FR_EN), sauf les pages volontairement en français */
-const FR_ONLY = /^\/(404\.html$|(lettre|contact|livres|mentions-legales|nouveautes|a-propos|livre-des-ombres|atelier)\/)/;
+const FR_ONLY = /^\/(404\.html$|(lettre|contact|livres|mentions-legales|a-propos|livre-des-ombres|atelier)\/)/;
 const sansEN = pages.filter((p) => p.lang !== "en" && !ALT_FR_EN[p.url] && !FR_ONLY.test(p.url)).map((p) => p.url);
 const nEN = pages.filter((p) => p.lang === "en").length;
 if (sansEN.length) console.log(`\n⚠ ${sansEN.length} page(s) française(s) SANS version anglaise :\n  ${sansEN.join("\n  ")}\n  → traduire et ajouter la correspondance dans ALT_FR_EN.\n`);
 else console.log(`✓ Bilingue : chaque page française a sa version anglaise (${nEN} pages en anglais).`);
+const newsSansEN = NEWS.filter((n) => n[0] >= "2026-12-12" && n[4] === undefined);
+if (newsSansEN.length) console.log(`\n⚠ Nouveauté(s) SANS version anglaise dans NEWS :\n  ${newsSansEN.map((n) => n[2]).join("\n  ")}\n`);
 if (errors.length) { console.log("ERREURS JS :\n" + errors.join("\n")); process.exitCode = 1; }
